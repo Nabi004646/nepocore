@@ -92,3 +92,9 @@ body.neo-design {
  .neo-design .tool-cover{max-width:26rem}
  .neo-design .tool-panel .data-table{font-size:.875rem}
 }
+
+.neo-design .category-heading{display:flow-root}
+.category-picture{float:right;width:clamp(140px,26%,250px);height:auto;margin:0 0 .75rem 1rem;border-radius:.65rem}
+.collection-row .collection-picture{width:clamp(52px,5vw,80px);height:auto;align-self:center;border-radius:.35rem}
+@media(max-width:600px){.category-picture{width:clamp(86px,23vw,120px);margin-inline-start:.65rem}}
+@media print{.category-picture,.shortcut-picture,.edit-inputs{display:none!important}}

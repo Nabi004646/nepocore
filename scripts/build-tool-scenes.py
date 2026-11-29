@@ -98,17 +98,52 @@ def png(canvas):
 
 TONES=[('dae9e4','b2cfc5','366454'),('e1ebf3','bdd0e2','365573'),('f6e6ce','e5c896','725127'),
        ('eee3ec','d9c2d5','6b4663'),('e8eccf','ced8a5','50602b'),('f6ded6','e5bdaf','793f31')]
-def artwork(record, glyphs):
-    first,second,category,example=record
+def panel_detail(canvas, slug, accent, ink):
+    """Draw a sample of the actual task on the secondary card."""
+    if slug in ('period-calendar','bs-ad-converter','studio-weekly'):
+        for week in range(2):
+            for day in range(7):
+                box(canvas,277+day*16,91+week*8,12,5,ink if week==0 and day<5 else accent)
+    elif slug=='solar-energy':
+        for row in range(2):
+            for col in range(7):
+                box(canvas,278+col*16,90+row*8,13,6,ink)
+    elif slug=='ielts-listening':
+        for i,height in enumerate((4,10,16,8,19,26,14,6,12,20,8,4)):
+            box(canvas,280+i*9,99-height//2,5,height,ink)
+    elif slug=='ielts-reading':
+        for i,width in enumerate((100,85,108)):
+            box(canvas,280,88+7*i,width,3,accent if i==1 else ink)
+    elif slug=='concrete-volume':
+        box(canvas,284,90,94,15,accent);box(canvas,284,103,94,3,ink)
+        for x in (284,375):box(canvas,x,90,3,15,ink)
+    elif slug=='swim-pace':
+        for i in range(3):
+            box(canvas,275,89+i*6,112,2,ink if i!=1 else accent)
+    elif slug in ('npr-cash-counter','simple-interest'):
+        for i in range(5):
+            h=5+i*3
+            box(canvas,283+i*20,107-h,14,h,accent if i<4 else ink)
+
+def artwork(slug, record, glyphs):
+    first,second,category,example,*extra=record
     bg,accent,ink=TONES[sum(map(ord,category))%len(TONES)]
     canvas=bytearray(rgb(bg)*(W*H))
+    if extra:
+        for i,subject in enumerate((first,second,extra[0])):
+            x=54+i*123
+            box(canvas,x,30 if i==1 else 43,120,109,accent)
+            box(canvas,x-3,27 if i==1 else 40,120,109,'fffdf8')
+            stamp(canvas,glyphs[subject],x+10,31 if i==1 else 44,94)
+        return png(canvas)
     # A matte print and an overlapping swatch keep the silhouettes legible at thumbnail size.
     box(canvas,64,22,172,141,accent); box(canvas,60,18,172,141,'fffdf8')
     box(canvas,64,18,164,4,ink)
     stamp(canvas,glyphs[first],86,31,119)
     if example:
         box(canvas,256,34,160,122,accent);box(canvas,252,30,160,122,'fffdf8')
-        stamp(canvas,glyphs[second],299,38,65)
+        stamp(canvas,glyphs[second],304,36,55)
+        panel_detail(canvas,slug,accent,ink)
         numbers(canvas,example,332,115,3,ink)
     else:
         box(canvas,260,30,143,125,accent)
@@ -120,7 +155,7 @@ def main():
     glyphs={key:decode(value) for key,value in json.loads((SOURCE/'subjects.json').read_text()).items()}
     OUT.mkdir(parents=True,exist_ok=True)
     for slug,record in records.items():
-        (OUT/(slug+'.png')).write_bytes(artwork(record,glyphs))
+        (OUT/(slug+'.png')).write_bytes(artwork(slug,record,glyphs))
     print(f'Built {len(records)} illustrated tool and worksheet pictures.')
 
 if __name__=='__main__': main()

@@ -1414,5 +1414,180 @@
   "📚",
   "education",
   ""
+ ],
+ "category-images": [
+  "📷",
+  "🖼️",
+  "images",
+  "",
+  "🖌️"
+ ],
+ "category-creators": [
+  "🎨",
+  "🎭",
+  "creators",
+  "",
+  "✂️"
+ ],
+ "category-calculators": [
+  "🧮",
+  "➗",
+  "calculators",
+  "",
+  "📐"
+ ],
+ "category-study": [
+  "📖",
+  "🎧",
+  "study",
+  "",
+  "🎓"
+ ],
+ "category-text": [
+  "🔤",
+  "📝",
+  "text",
+  "",
+  "✏️"
+ ],
+ "category-developer": [
+  "💻",
+  "🗂️",
+  "developer",
+  "",
+  "⚙️"
+ ],
+ "category-pdf": [
+  "📕",
+  "🖇️",
+  "pdf",
+  "",
+  "✂️"
+ ],
+ "category-everyday": [
+  "⏱️",
+  "🗓️",
+  "everyday",
+  "",
+  "🎲"
+ ],
+ "category-web": [
+  "🌐",
+  "🔗",
+  "web",
+  "",
+  "🏷️"
+ ],
+ "category-health": [
+  "🥗",
+  "⚖️",
+  "health",
+  "",
+  "👟"
+ ],
+ "category-pregnancy": [
+  "🗓️",
+  "🤰",
+  "pregnancy",
+  "",
+  "⏱️"
+ ],
+ "category-family": [
+  "👶",
+  "🍼",
+  "family",
+  "",
+  "📓"
+ ],
+ "category-sports": [
+  "👟",
+  "🏊",
+  "sports",
+  "",
+  "🏏"
+ ],
+ "category-fun": [
+  "📷",
+  "🎭",
+  "fun",
+  "",
+  "🐶"
+ ],
+ "category-business": [
+  "💼",
+  "🧾",
+  "business",
+  "",
+  "✉️"
+ ],
+ "category-nepal": [
+  "🇳🇵",
+  "🗓️",
+  "nepal",
+  "",
+  "💵"
+ ],
+ "category-home": [
+  "🧱",
+  "☀️",
+  "home",
+  "",
+  "🖌️"
+ ],
+ "category-travel": [
+  "🧳",
+  "🎒",
+  "travel",
+  "",
+  "🌍"
+ ],
+ "category-audio": [
+  "🎧",
+  "🎙️",
+  "audio",
+  "",
+  "🎞️"
+ ],
+ "category-food": [
+  "🍽️",
+  "🥕",
+  "food",
+  "",
+  "☕"
+ ],
+ "category-science": [
+  "🔬",
+  "⚡",
+  "science",
+  "",
+  "🔋"
+ ],
+ "category-gaming": [
+  "🎮",
+  "🖱️",
+  "gaming",
+  "",
+  "🎯"
+ ],
+ "category-security": [
+  "🔐",
+  "🛡️",
+  "security",
+  "",
+  "🗝️"
+ ],
+ "category-education": [
+  "✏️",
+  "📚",
+  "education",
+  "",
+  "🧩"
+ ],
+ "category-money": [
+  "👛",
+  "🪙",
+  "money",
+  "",
+  "🧾"
  ]
 }
