@@ -1,0 +1,7 @@
+Tool Gallery
+
+Gallery composition, layout and numerical examples by Nepocore.
+The individual illustrated subjects are from Twemoji by Twitter, Inc. and other contributors and the Twemoji contributors.
+Source: https://github.com/jdecked/twemoji/tree/b6b55fef1e8636b540a6d016a4729ca8cdf2e60b/assets/72x72
+License: Creative Commons Attribution 4.0 International, https://creativecommons.org/licenses/by/4.0/
+Each scene pairs, scales and arranges these graphics with original layouts. No endorsement is implied.

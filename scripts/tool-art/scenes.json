@@ -1,0 +1,1418 @@
+{
+ "image-converter": [
+  "🖼️",
+  "🔁",
+  "images",
+  ""
+ ],
+ "image-compressor": [
+  "📷",
+  "🗜️",
+  "images",
+  ""
+ ],
+ "image-resizer": [
+  "🖼️",
+  "📏",
+  "images",
+  "4:3"
+ ],
+ "image-cropper": [
+  "🖼️",
+  "✂️",
+  "images",
+  ""
+ ],
+ "image-rotate": [
+  "🖼️",
+  "🔄",
+  "images",
+  "90"
+ ],
+ "background-remover": [
+  "🖼️",
+  "🧽",
+  "images",
+  ""
+ ],
+ "image-palette": [
+  "🖼️",
+  "🎨",
+  "images",
+  ""
+ ],
+ "calculator": [
+  "🧮",
+  "🔢",
+  "calculators",
+  "24×7"
+ ],
+ "percentage": [
+  "💯",
+  "🧮",
+  "calculators",
+  "25%"
+ ],
+ "discount": [
+  "🏷️",
+  "✂️",
+  "calculators",
+  "-20%"
+ ],
+ "loan": [
+  "🏦",
+  "📅",
+  "calculators",
+  ""
+ ],
+ "compound": [
+  "🌱",
+  "🪙",
+  "calculators",
+  "5%"
+ ],
+ "tip": [
+  "🧾",
+  "🍽️",
+  "calculators",
+  "15%"
+ ],
+ "age": [
+  "🎂",
+  "📅",
+  "calculators",
+  "21"
+ ],
+ "date-difference": [
+  "🗓️",
+  "↔️",
+  "calculators",
+  ""
+ ],
+ "unit-converter": [
+  "📐",
+  "🔁",
+  "calculators",
+  "1:100"
+ ],
+ "bmi": [
+  "⚖️",
+  "📏",
+  "calculators",
+  ""
+ ],
+ "aspect-ratio": [
+  "🖥️",
+  "📐",
+  "calculators",
+  "16:9"
+ ],
+ "savings": [
+  "🏦",
+  "🎯",
+  "calculators",
+  ""
+ ],
+ "ielts-overall": [
+  "📚",
+  "🎓",
+  "study",
+  "7.5"
+ ],
+ "ielts-listening": [
+  "🎧",
+  "📝",
+  "study",
+  "7.0"
+ ],
+ "ielts-reading": [
+  "📖",
+  "📝",
+  "study",
+  "30/40"
+ ],
+ "word-counter": [
+  "📝",
+  "🔢",
+  "text",
+  ""
+ ],
+ "case-converter": [
+  "🔠",
+  "🔡",
+  "text",
+  ""
+ ],
+ "text-cleaner": [
+  "📝",
+  "🧹",
+  "text",
+  ""
+ ],
+ "text-compare": [
+  "📃",
+  "↔️",
+  "text",
+  ""
+ ],
+ "lorem-ipsum": [
+  "✒️",
+  "📃",
+  "text",
+  ""
+ ],
+ "json-formatter": [
+  "🗂️",
+  "🧹",
+  "developer",
+  ""
+ ],
+ "base64": [
+  "💾",
+  "🔠",
+  "developer",
+  ""
+ ],
+ "url-encoder": [
+  "🔗",
+  "🔡",
+  "developer",
+  ""
+ ],
+ "password": [
+  "🔐",
+  "🎲",
+  "developer",
+  ""
+ ],
+ "uuid": [
+  "🆔",
+  "🎲",
+  "developer",
+  ""
+ ],
+ "hash": [
+  "📄",
+  "🔏",
+  "developer",
+  ""
+ ],
+ "timestamp": [
+  "🕰️",
+  "📅",
+  "developer",
+  ""
+ ],
+ "color-converter": [
+  "🎨",
+  "🔁",
+  "developer",
+  ""
+ ],
+ "images-to-pdf": [
+  "🖼️",
+  "📕",
+  "pdf",
+  ""
+ ],
+ "pdf-merge": [
+  "📕",
+  "🖇️",
+  "pdf",
+  ""
+ ],
+ "pdf-extract": [
+  "📕",
+  "✂️",
+  "pdf",
+  ""
+ ],
+ "qr-code": [
+  "🔗",
+  "🏁",
+  "everyday",
+  ""
+ ],
+ "random-picker": [
+  "🎩",
+  "🎲",
+  "everyday",
+  ""
+ ],
+ "pomodoro": [
+  "🍅",
+  "⏲️",
+  "everyday",
+  "25:00"
+ ],
+ "stopwatch": [
+  "⏱️",
+  "🏁",
+  "everyday",
+  "01:30"
+ ],
+ "image-to-text": [
+  "📸",
+  "🔤",
+  "images",
+  ""
+ ],
+ "meme-generator": [
+  "😆",
+  "🖼️",
+  "creators",
+  ""
+ ],
+ "social-resizer": [
+  "📱",
+  "📐",
+  "creators",
+  ""
+ ],
+ "screenshot-studio": [
+  "🖥️",
+  "📷",
+  "creators",
+  ""
+ ],
+ "watermark": [
+  "🖼️",
+  "✒️",
+  "creators",
+  ""
+ ],
+ "favicon-maker": [
+  "🌐",
+  "🖌️",
+  "creators",
+  ""
+ ],
+ "photo-collage": [
+  "🖼️",
+  "🧩",
+  "creators",
+  ""
+ ],
+ "quote-card": [
+  "💬",
+  "🎴",
+  "creators",
+  ""
+ ],
+ "image-filters": [
+  "📸",
+  "🎛️",
+  "images",
+  ""
+ ],
+ "subtitle-converter": [
+  "🎞️",
+  "🔤",
+  "text",
+  ""
+ ],
+ "utm-builder": [
+  "🔗",
+  "🏷️",
+  "developer",
+  ""
+ ],
+ "qr-reader": [
+  "📷",
+  "🏁",
+  "everyday",
+  ""
+ ],
+ "emoji-picker": [
+  "😊",
+  "🗂️",
+  "text",
+  ""
+ ],
+ "gradient-generator": [
+  "🌈",
+  "🎨",
+  "developer",
+  ""
+ ],
+ "glassmorphism": [
+  "🪟",
+  "🌈",
+  "developer",
+  ""
+ ],
+ "contrast-checker": [
+  "🎨",
+  "⚖️",
+  "developer",
+  ""
+ ],
+ "markdown-to-html": [
+  "📝",
+  "🌐",
+  "developer",
+  ""
+ ],
+ "json-to-csv": [
+  "🗂️",
+  "📊",
+  "developer",
+  ""
+ ],
+ "image-to-base64": [
+  "📷",
+  "🔠",
+  "images",
+  ""
+ ],
+ "base64-to-image": [
+  "🔠",
+  "🖼️",
+  "images",
+  ""
+ ],
+ "metadata-remover": [
+  "📸",
+  "🧽",
+  "images",
+  ""
+ ],
+ "photo-redactor": [
+  "📷",
+  "🖍️",
+  "images",
+  ""
+ ],
+ "pixel-upscaler": [
+  "🎮",
+  "🔎",
+  "images",
+  ""
+ ],
+ "round-avatar": [
+  "👤",
+  "⭕",
+  "images",
+  ""
+ ],
+ "statistics": [
+  "📊",
+  "🧮",
+  "calculators",
+  ""
+ ],
+ "fractions": [
+  "🍕",
+  "➗",
+  "calculators",
+  "1/2+1/4"
+ ],
+ "scientific-notation": [
+  "🔬",
+  "🔢",
+  "calculators",
+  "10"
+ ],
+ "ratio-splitter": [
+  "⚖️",
+  "➗",
+  "calculators",
+  "2:3"
+ ],
+ "base-converter": [
+  "🔢",
+  "🔁",
+  "developer",
+  "1010"
+ ],
+ "random-numbers": [
+  "🎲",
+  "🔢",
+  "everyday",
+  "1-100"
+ ],
+ "number-rounder": [
+  "🔢",
+  "🎯",
+  "calculators",
+  "3.14"
+ ],
+ "duration-calculator": [
+  "⏱️",
+  "➕",
+  "calculators",
+  ""
+ ],
+ "speed-distance-time": [
+  "🚗",
+  "⏱️",
+  "calculators",
+  ""
+ ],
+ "fuel-cost": [
+  "⛽",
+  "🧾",
+  "calculators",
+  ""
+ ],
+ "electricity-cost": [
+  "💡",
+  "🧾",
+  "calculators",
+  ""
+ ],
+ "simple-interest": [
+  "🪙",
+  "🗓️",
+  "calculators",
+  "6%"
+ ],
+ "inflation": [
+  "🛒",
+  "📈",
+  "calculators",
+  ""
+ ],
+ "roi": [
+  "💼",
+  "📈",
+  "calculators",
+  ""
+ ],
+ "break-even": [
+  "⚖️",
+  "📊",
+  "calculators",
+  ""
+ ],
+ "profit-margin": [
+  "🏷️",
+  "📊",
+  "calculators",
+  ""
+ ],
+ "salary-converter": [
+  "💼",
+  "🗓️",
+  "calculators",
+  ""
+ ],
+ "gpa-calculator": [
+  "🎓",
+  "🧮",
+  "study",
+  ""
+ ],
+ "grade-needed": [
+  "📝",
+  "🎯",
+  "study",
+  ""
+ ],
+ "reading-speed": [
+  "📖",
+  "⏱️",
+  "study",
+  ""
+ ],
+ "study-plan": [
+  "📚",
+  "🗓️",
+  "study",
+  ""
+ ],
+ "date-offset": [
+  "🗓️",
+  "➕",
+  "calculators",
+  ""
+ ],
+ "working-days": [
+  "💼",
+  "📅",
+  "calculators",
+  "5/7"
+ ],
+ "sort-lines": [
+  "📋",
+  "⬇️",
+  "text",
+  ""
+ ],
+ "reverse-text": [
+  "🔤",
+  "↩️",
+  "text",
+  ""
+ ],
+ "find-replace": [
+  "🔎",
+  "✏️",
+  "text",
+  ""
+ ],
+ "remove-accents": [
+  "🔤",
+  "🧽",
+  "text",
+  ""
+ ],
+ "slug-generator": [
+  "🔗",
+  "✏️",
+  "developer",
+  ""
+ ],
+ "html-entities": [
+  "🔣",
+  "🌐",
+  "developer",
+  ""
+ ],
+ "html-to-text": [
+  "🌐",
+  "📃",
+  "text",
+  ""
+ ],
+ "text-to-list": [
+  "📝",
+  "📋",
+  "text",
+  ""
+ ],
+ "regex-tester": [
+  "🔎",
+  "🔣",
+  "developer",
+  ""
+ ],
+ "jwt-decoder": [
+  "🎟️",
+  "🔓",
+  "developer",
+  ""
+ ],
+ "csv-to-json": [
+  "📊",
+  "🗂️",
+  "developer",
+  ""
+ ],
+ "xml-formatter": [
+  "🗃️",
+  "🧹",
+  "developer",
+  ""
+ ],
+ "json-compare": [
+  "🗂️",
+  "↔️",
+  "developer",
+  ""
+ ],
+ "cron-builder": [
+  "🖥️",
+  "⏲️",
+  "developer",
+  ""
+ ],
+ "box-shadow": [
+  "📦",
+  "🕶️",
+  "developer",
+  ""
+ ],
+ "border-radius": [
+  "◻️",
+  "📐",
+  "developer",
+  ""
+ ],
+ "css-clamp": [
+  "📏",
+  "↔️",
+  "developer",
+  ""
+ ],
+ "pdf-rotate": [
+  "📕",
+  "🔄",
+  "pdf",
+  ""
+ ],
+ "palette-generator": [
+  "🎨",
+  "🎲",
+  "developer",
+  ""
+ ],
+ "pdf-page-numbers": [
+  "📕",
+  "🔢",
+  "pdf",
+  ""
+ ],
+ "meta-tag-generator": [
+  "🌐",
+  "🏷️",
+  "web",
+  ""
+ ],
+ "robots-generator": [
+  "🤖",
+  "🚦",
+  "web",
+  ""
+ ],
+ "sitemap-generator": [
+  "🌐",
+  "🗺️",
+  "web",
+  ""
+ ],
+ "bmr": [
+  "🛏️",
+  "🔥",
+  "health",
+  ""
+ ],
+ "tdee": [
+  "🏃",
+  "🔥",
+  "health",
+  ""
+ ],
+ "macro-calculator": [
+  "🥗",
+  "⚖️",
+  "health",
+  ""
+ ],
+ "calories-burned": [
+  "🚴",
+  "🔥",
+  "health",
+  ""
+ ],
+ "sleep-planner": [
+  "🛏️",
+  "⏰",
+  "health",
+  ""
+ ],
+ "due-date": [
+  "👶",
+  "📅",
+  "pregnancy",
+  ""
+ ],
+ "pregnancy-weeks": [
+  "🤰",
+  "🗓️",
+  "pregnancy",
+  ""
+ ],
+ "period-calendar": [
+  "🗓️",
+  "🩸",
+  "pregnancy",
+  "28"
+ ],
+ "ovulation-window": [
+  "🗓️",
+  "🌡️",
+  "pregnancy",
+  ""
+ ],
+ "contraction-timer": [
+  "🤰",
+  "⏱️",
+  "pregnancy",
+  ""
+ ],
+ "baby-age": [
+  "👶",
+  "🎂",
+  "family",
+  ""
+ ],
+ "feeding-journal": [
+  "🍼",
+  "📓",
+  "family",
+  ""
+ ],
+ "diaper-log": [
+  "👶",
+  "📓",
+  "family",
+  ""
+ ],
+ "baby-names": [
+  "👶",
+  "🏷️",
+  "family",
+  ""
+ ],
+ "pregnancy-announcement": [
+  "👶",
+  "💌",
+  "family",
+  ""
+ ],
+ "running-pace": [
+  "👟",
+  "⏱️",
+  "sports",
+  ""
+ ],
+ "cricket-run-rate": [
+  "🏏",
+  "📊",
+  "sports",
+  ""
+ ],
+ "tournament-bracket": [
+  "🏆",
+  "🌿",
+  "sports",
+  ""
+ ],
+ "chess-clock": [
+  "♟️",
+  "⏱️",
+  "sports",
+  "5:00"
+ ],
+ "one-rep-max": [
+  "🏋️",
+  "🎯",
+  "sports",
+  "1"
+ ],
+ "interval-timer": [
+  "⏱️",
+  "🔁",
+  "sports",
+  "00:30"
+ ],
+ "plate-calculator": [
+  "🏋️",
+  "⚖️",
+  "sports",
+  ""
+ ],
+ "training-volume": [
+  "🏋️",
+  "📈",
+  "sports",
+  "3×8"
+ ],
+ "cycling-gears": [
+  "🚲",
+  "⚙️",
+  "sports",
+  ""
+ ],
+ "swim-pace": [
+  "🏊",
+  "⏱️",
+  "sports",
+  "2:30"
+ ],
+ "cuteness-meter": [
+  "🐱",
+  "💗",
+  "fun",
+  ""
+ ],
+ "photo-booth": [
+  "📸",
+  "🎭",
+  "fun",
+  ""
+ ],
+ "sticker-maker": [
+  "✂️",
+  "🏷️",
+  "fun",
+  ""
+ ],
+ "pet-card": [
+  "🐶",
+  "🎴",
+  "fun",
+  ""
+ ],
+ "couple-poster": [
+  "💞",
+  "🖼️",
+  "fun",
+  ""
+ ],
+ "typing-test": [
+  "⌨️",
+  "⏱️",
+  "study",
+  ""
+ ],
+ "flashcards": [
+  "🗂️",
+  "🧠",
+  "study",
+  ""
+ ],
+ "negative-marking": [
+  "📝",
+  "➖",
+  "study",
+  "-0.25"
+ ],
+ "citation-formatter": [
+  "📚",
+  "🖇️",
+  "study",
+  ""
+ ],
+ "attendance-target": [
+  "🏫",
+  "🎯",
+  "study",
+  ""
+ ],
+ "resume-builder": [
+  "💼",
+  "📄",
+  "business",
+  ""
+ ],
+ "cover-letter": [
+  "✉️",
+  "💼",
+  "business",
+  ""
+ ],
+ "invoice-builder": [
+  "🧾",
+  "🖋️",
+  "business",
+  ""
+ ],
+ "freelance-rate": [
+  "💻",
+  "🪙",
+  "business",
+  ""
+ ],
+ "quotation-builder": [
+  "📋",
+  "🏷️",
+  "business",
+  ""
+ ],
+ "bs-ad-converter": [
+  "🇳🇵",
+  "🗓️",
+  "nepal",
+  "2083"
+ ],
+ "unicode-preeti": [
+  "🇳🇵",
+  "⌨️",
+  "nepal",
+  ""
+ ],
+ "neb-grade": [
+  "🇳🇵",
+  "🎓",
+  "nepal",
+  ""
+ ],
+ "nepali-holidays": [
+  "🇳🇵",
+  "🎉",
+  "nepal",
+  ""
+ ],
+ "nepali-words": [
+  "🇳🇵",
+  "🔤",
+  "nepal",
+  ""
+ ],
+ "paint-calculator": [
+  "🪣",
+  "🖌️",
+  "home",
+  ""
+ ],
+ "tile-calculator": [
+  "◻️",
+  "📏",
+  "home",
+  ""
+ ],
+ "concrete-volume": [
+  "🧱",
+  "📐",
+  "home",
+  "2.4"
+ ],
+ "solar-energy": [
+  "☀️",
+  "⚡",
+  "home",
+  "9.6"
+ ],
+ "solar-payback": [
+  "☀️",
+  "🪙",
+  "home",
+  ""
+ ],
+ "meeting-planner": [
+  "🌍",
+  "🕰️",
+  "travel",
+  ""
+ ],
+ "trip-settlement": [
+  "🧳",
+  "🧾",
+  "travel",
+  ""
+ ],
+ "packing-checklist": [
+  "🎒",
+  "📋",
+  "travel",
+  ""
+ ],
+ "birthday-countdown": [
+  "🎂",
+  "⏳",
+  "travel",
+  ""
+ ],
+ "calendar-invitation": [
+  "🗓️",
+  "✉️",
+  "travel",
+  ""
+ ],
+ "voice-recorder": [
+  "🎙️",
+  "⏺️",
+  "audio",
+  ""
+ ],
+ "audio-trimmer": [
+  "🎵",
+  "✂️",
+  "audio",
+  ""
+ ],
+ "audio-wav": [
+  "🎧",
+  "🌊",
+  "audio",
+  ""
+ ],
+ "gif-maker": [
+  "🎞️",
+  "🔁",
+  "audio",
+  ""
+ ],
+ "subtitle-shift": [
+  "🎬",
+  "⏱️",
+  "audio",
+  ""
+ ],
+ "recipe-scaler": [
+  "🍲",
+  "⚖️",
+  "food",
+  ""
+ ],
+ "ingredient-cost": [
+  "🥕",
+  "🧾",
+  "food",
+  ""
+ ],
+ "serving-cost": [
+  "🍽️",
+  "🪙",
+  "food",
+  ""
+ ],
+ "coffee-ratio": [
+  "☕",
+  "⚖️",
+  "food",
+  "1:16"
+ ],
+ "oven-converter": [
+  "🍞",
+  "🌡️",
+  "food",
+  ""
+ ],
+ "ohms-law": [
+  "🔋",
+  "⚡",
+  "science",
+  ""
+ ],
+ "resistor-colors": [
+  "🌈",
+  "⚡",
+  "science",
+  ""
+ ],
+ "led-resistor": [
+  "💡",
+  "🔋",
+  "science",
+  ""
+ ],
+ "kinetic-energy": [
+  "⚽",
+  "💨",
+  "science",
+  ""
+ ],
+ "projectile-motion": [
+  "🏀",
+  "📐",
+  "science",
+  ""
+ ],
+ "edpi": [
+  "🖱️",
+  "🎯",
+  "gaming",
+  ""
+ ],
+ "sensitivity-converter": [
+  "🖱️",
+  "🔁",
+  "gaming",
+  ""
+ ],
+ "reaction-test": [
+  "⚡",
+  "⏱️",
+  "gaming",
+  ""
+ ],
+ "aim-trainer": [
+  "🎯",
+  "🖱️",
+  "gaming",
+  ""
+ ],
+ "memory-game": [
+  "🧠",
+  "🃏",
+  "gaming",
+  ""
+ ],
+ "passphrase": [
+  "🔐",
+  "📚",
+  "security",
+  ""
+ ],
+ "file-checksum": [
+  "📁",
+  "🔏",
+  "security",
+  ""
+ ],
+ "csp-builder": [
+  "🌐",
+  "🛡️",
+  "security",
+  ""
+ ],
+ "certificate-viewer": [
+  "📜",
+  "🔎",
+  "security",
+  ""
+ ],
+ "url-inspector": [
+  "🔗",
+  "🔎",
+  "security",
+  ""
+ ],
+ "pdf-to-images": [
+  "📕",
+  "🖼️",
+  "pdf",
+  ""
+ ],
+ "pdf-compressor": [
+  "📕",
+  "🗜️",
+  "pdf",
+  ""
+ ],
+ "pdf-to-text": [
+  "📕",
+  "🔤",
+  "pdf",
+  ""
+ ],
+ "signature-maker": [
+  "✍️",
+  "✒️",
+  "creators",
+  ""
+ ],
+ "passport-photo": [
+  "🛂",
+  "📷",
+  "images",
+  ""
+ ],
+ "photo-pixel-art": [
+  "🖼️",
+  "🎮",
+  "images",
+  ""
+ ],
+ "comic-strip": [
+  "💬",
+  "🖼️",
+  "creators",
+  ""
+ ],
+ "text-3d": [
+  "🔠",
+  "🧊",
+  "creators",
+  ""
+ ],
+ "word-search": [
+  "🔤",
+  "🔎",
+  "education",
+  ""
+ ],
+ "crossword": [
+  "✏️",
+  "🧩",
+  "education",
+  ""
+ ],
+ "sudoku": [
+  "🔢",
+  "🧩",
+  "education",
+  "1-9"
+ ],
+ "school-timetable": [
+  "🏫",
+  "🗓️",
+  "education",
+  ""
+ ],
+ "subnet-calculator": [
+  "🌐",
+  "🧮",
+  "security",
+  ""
+ ],
+ "chmod-builder": [
+  "🗝️",
+  "📁",
+  "developer",
+  ""
+ ],
+ "hmac-generator": [
+  "🗝️",
+  "🔏",
+  "security",
+  ""
+ ],
+ "har-viewer": [
+  "🌐",
+  "🔎",
+  "security",
+  ""
+ ],
+ "budget-planner": [
+  "👛",
+  "🗓️",
+  "money",
+  ""
+ ],
+ "subscription-tracker": [
+  "🎟️",
+  "🗓️",
+  "money",
+  ""
+ ],
+ "debt-payoff": [
+  "💳",
+  "📉",
+  "money",
+  ""
+ ],
+ "unit-price": [
+  "🛒",
+  "⚖️",
+  "money",
+  ""
+ ],
+ "business-card": [
+  "💼",
+  "🪪",
+  "business",
+  ""
+ ],
+ "inventory-tracker": [
+  "📦",
+  "📋",
+  "business",
+  ""
+ ],
+ "shipping-label": [
+  "📦",
+  "🏷️",
+  "business",
+  ""
+ ],
+ "cash-flow": [
+  "💵",
+  "↔️",
+  "business",
+  ""
+ ],
+ "habit-tracker": [
+  "✅",
+  "🗓️",
+  "everyday",
+  ""
+ ],
+ "room-planner": [
+  "🛋️",
+  "📐",
+  "home",
+  ""
+ ],
+ "seating-chart": [
+  "🪑",
+  "🗺️",
+  "travel",
+  ""
+ ],
+ "pantry-tracker": [
+  "🥫",
+  "📋",
+  "food",
+  ""
+ ],
+ "npr-cash-counter": [
+  "🇳🇵",
+  "💵",
+  "nepal",
+  "1000+500"
+ ],
+ "nepali-calendar": [
+  "🇳🇵",
+  "📆",
+  "nepal",
+  ""
+ ],
+ "nepali-letter": [
+  "🇳🇵",
+  "✉️",
+  "nepal",
+  ""
+ ],
+ "text-to-speech": [
+  "🔤",
+  "🔊",
+  "text",
+  ""
+ ],
+ "text-formatter": [
+  "✍️",
+  "📋",
+  "text",
+  ""
+ ],
+ "anime-character": [
+  "🎭",
+  "🖌️",
+  "creators",
+  ""
+ ],
+ "kids-worksheets": [
+  "✏️",
+  "📚",
+  "education",
+  ""
+ ],
+ "studio-math": [
+  "✏️",
+  "➗",
+  "education",
+  "6×7"
+ ],
+ "studio-weekly": [
+  "📚",
+  "📆",
+  "education",
+  "1-5"
+ ],
+ "studio-spelling": [
+  "🔤",
+  "✏️",
+  "education",
+  ""
+ ],
+ "studio-wordsearch": [
+  "🔎",
+  "🔠",
+  "education",
+  ""
+ ],
+ "studio-handwriting": [
+  "✍️",
+  "📓",
+  "education",
+  ""
+ ],
+ "kids-alphabet": [
+  "🔠",
+  "📚",
+  "education",
+  ""
+ ],
+ "kids-handwriting": [
+  "✏️",
+  "📓",
+  "education",
+  ""
+ ],
+ "kids-math": [
+  "🧮",
+  "✏️",
+  "education",
+  "3+4"
+ ],
+ "kids-coloring": [
+  "🖍️",
+  "📚",
+  "education",
+  ""
+ ]
+}
