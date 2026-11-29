@@ -58,8 +58,50 @@ def check_artwork(root):
     print(f'Unique catalog and detail pictures verified for {len(catalog)} tools', flush=True)
 
 
+
+def check_sections(root):
+    def files_in(section):
+        return sorted((root / section).glob('*/index.html'))
+    category_count=0
+    for path in files_in('categories'):
+        image = 'assets/tool-scenes/category-' + path.parent.name + '.png'
+        assert image in path.read_text() and (root / image).is_file(), path
+        category_count += 1
+    assert category_count >= 25
+    studios={'math':'', 'weekly':'weekly-practice-pack/', 'spelling':'spelling-worksheet-maker/',
+             'wordsearch':'word-search-generator/', 'handwriting':'handwriting-practice-maker/'}
+    for mode, folder in studios.items():
+        path=root / 'worksheets' / folder / 'index.html'
+        image='assets/tool-scenes/studio-'+mode+'.png'
+        assert image in path.read_text() and (root / image).is_file(), path
+    sizes=[p.stat().st_size for p in (root/'assets/tool-scenes').glob('*.png')]
+    assert max(sizes)<48_000, 'Tool artwork exceeded the per-image budget'
+    print(f'{category_count} category covers, {len(studios)} studio covers; artwork averages {sum(sizes)//len(sizes)} bytes, maximum {max(sizes)} bytes',flush=True)
+
+
+def check_mobile_navigation(browser, origin):
+    page=browser.new_page(viewport={'width':360,'height':780},reduced_motion='reduce')
+    page.route('https://www.googletagmanager.com/**',lambda route:route.abort())
+    page.set_default_timeout(7000)
+    try:
+        page.goto(origin+'/',wait_until='domcontentloaded')
+        search=page.locator('[data-tool-search] input[name=q]')
+        search.fill('swim')
+        page.wait_for_function("document.querySelector('#catalog-grid').innerText.toLowerCase().includes('swim')")
+        assert search.evaluate('el => el === document.activeElement'), 'Typing unexpectedly moved focus'
+        search.press('Enter')
+        page.wait_for_function("document.querySelector('#catalog-grid').getBoundingClientRect().top < innerHeight")
+        page.goto(origin+'/worksheets/',wait_until='domcontentloaded')
+        page.locator('#generate').click()
+        page.wait_for_function("document.querySelector('#paper').getBoundingClientRect().top < innerHeight")
+        print('Mobile search, retained typing focus and worksheet preview navigation passed',flush=True)
+    finally:
+        page.close()
+
+
 def check_viewport(browser, origin, width, height):
     page = browser.new_page(viewport={'width':width, 'height':height}, reduced_motion='reduce')
+    page.route('https://www.googletagmanager.com/**',lambda route:route.abort())
     page.set_default_timeout(9000)
     try:
         for slug in PRIORITY:
@@ -104,6 +146,11 @@ def check_viewport(browser, origin, width, height):
                     const box = document.querySelector('#tool-result').getBoundingClientRect();
                     return box.top < innerHeight - 35 && box.bottom > 70;
                 }""")
+            fields_inside=page.locator('#tool-input form :is(input:not([type=hidden]),select,textarea,button)').evaluate_all("""els => els.filter(el => el.offsetWidth && el.offsetHeight).every(el => {
+                const box=el.getBoundingClientRect();
+                return box.left >= -1 && box.right <= innerWidth + 1;
+            })""")
+            assert fields_inside, f'{slug} has unreachable controls at {width}px'
             overflow = page.evaluate('document.documentElement.scrollWidth - window.innerWidth')
             assert overflow <= 2, f'{slug} overflows by {overflow}px at {width}px'
         print(f'Interactive checks passed for ten tools at {width} × {height}', flush=True)
@@ -117,9 +164,11 @@ if __name__ == '__main__':
     parser.add_argument('--dist', type=Path, default=Path('dist'))
     args = parser.parse_args()
     check_artwork(args.dist)
+    check_sections(args.dist)
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
         try:
+            check_mobile_navigation(browser,args.origin.rstrip('/'))
             for width, height in [(360,780), (1024,768), (1440,900)]:
                 check_viewport(browser, args.origin.rstrip('/'), width, height)
         finally:

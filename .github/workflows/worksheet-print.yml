@@ -1,4 +1,4 @@
-name: Worksheet printing
+name: Tool experience and worksheet printing
 on:
   pull_request:
     paths:
@@ -32,7 +32,7 @@ permissions:
 jobs:
   print:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 16
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -53,3 +53,23 @@ jobs:
           curl --retry 5 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8765/worksheets/ -o /dev/null
           python scripts/check-worksheet-print.py --origin http://127.0.0.1:8765
           python scripts/check-tool-experience.py --origin http://127.0.0.1:8765
+
+      - name: Verify the published tools on Nepocore
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          python - <<'PY'
+          import time
+          from pathlib import Path
+          from urllib.request import Request,urlopen
+          paths=['form-behavior.mjs','assets/tool-scenes/category-education.png','planner-calculators.mjs']
+          for attempt in range(28):
+              try:
+                  if all(urlopen(Request('https://nepocore.com/'+p,headers={'User-Agent':'NepocoreReleaseCheck/1.0'}),timeout=8).read()==(Path('dist')/p).read_bytes() for p in paths):
+                      break
+              except OSError:
+                  pass
+              time.sleep(8)
+          else:
+              raise SystemExit('Published tool assets did not match this build within the deployment window')
+          PY
+          python scripts/check-tool-experience.py --origin https://nepocore.com
