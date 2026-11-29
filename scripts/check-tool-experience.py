@@ -80,7 +80,7 @@ def check_sections(root):
 
 
 def check_mobile_navigation(browser, origin):
-    page=browser.new_page(viewport={'width':360,'height':780},reduced_motion='reduce')
+    page=browser.new_page(viewport={'width':360,'height':780},has_touch=True,is_mobile=True,reduced_motion='reduce')
     page.route('https://www.googletagmanager.com/**',lambda route:route.abort())
     page.set_default_timeout(7000)
     try:
@@ -100,7 +100,7 @@ def check_mobile_navigation(browser, origin):
 
 
 def check_viewport(browser, origin, width, height):
-    page = browser.new_page(viewport={'width':width, 'height':height}, reduced_motion='reduce')
+    page = browser.new_page(viewport={'width':width, 'height':height}, has_touch=width<600, is_mobile=width<600, reduced_motion='reduce')
     page.route('https://www.googletagmanager.com/**',lambda route:route.abort())
     page.set_default_timeout(9000)
     try:
@@ -108,6 +108,8 @@ def check_viewport(browser, origin, width, height):
             page.goto(f'{origin}/tools/{slug}/', wait_until='domcontentloaded')
             page.locator('#tool-input form button[type=submit]').first.wait_for()
             page.locator('[data-use-tool]').first.click()
+            if width < 600:
+                assert page.evaluate("document.activeElement.id === 'tool-input'"), 'Opening a tool on touch focused a text field'
             # At phone width exercise changed inputs as well as the final action.
             if slug == 'npr-cash-counter':
                 page.locator('[name=n1000]').fill('2')

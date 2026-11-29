@@ -34,6 +34,16 @@ export function revealArea(target, {focus=true}={}) {
  target.scrollIntoView({block:'start',behavior:motion?'instant':'smooth'});
 }
 
+export function focusToolInputs(panel, keyboard=false) {
+ if(!panel)return;
+ const touch=matchMedia('(pointer:coarse)').matches;
+ const first=[...panel.querySelectorAll('input:not([type=hidden]):not(:disabled),textarea:not(:disabled),select:not(:disabled),button:not(:disabled)')].find(el=>el.getClientRects().length);
+ const target=keyboard||!touch ? first||panel : panel;
+ if(target===panel)panel.tabIndex=-1;
+ target.focus({preventScroll:true});
+ revealArea(panel,{focus:false});
+}
+
 export function installResultNavigation(main) {
  let intent=null;
  const cancel=()=>{intent=null;};
@@ -48,8 +58,7 @@ export function installResultNavigation(main) {
    const edit=ev.target.closest('[data-edit-inputs]');
    if(edit){
      const input=main.querySelector('#tool-input');
-     const first=input?.querySelector('input:not([type=hidden]):not(:disabled),textarea:not(:disabled),select:not(:disabled),button:not(:disabled)');
-     first?.focus({preventScroll:true});revealArea(input,{focus:false});return;
+     focusToolInputs(input,ev.detail===0);return;
    }
    const button=ev.target.closest('button');
    if(button&&button.type!=='reset'&&!button.disabled)arm(button);
