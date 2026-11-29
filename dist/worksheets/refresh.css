@@ -27,3 +27,7 @@ h1 em,.pill,.sectionhead a,.guide a {color:#baff00}
   #print-root .question span, #print-root h3, #print-root .copyrow { overflow-wrap: anywhere; }
   #print-root .wordgrid span[style] { outline: 1px solid currentColor; }
 }
+
+.worksheet-cover img{display:block;width:100%;height:auto;aspect-ratio:8/3;object-fit:contain}
+#paper,#error{scroll-margin-block-start:1rem}
+@media(max-width:650px){.worksheet-cover{max-width:29rem}.previewarea,.paper,.studio-grid>*{min-width:0}.previewactions{display:flex;flex-wrap:wrap;gap:.5rem}.previewactions button,#generate{min-height:44px}.settings :is(input,textarea,select){font-size:16px;max-width:100%}}
