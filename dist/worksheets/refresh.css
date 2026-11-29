@@ -19,3 +19,11 @@ h1 em,.pill,.sectionhead a,.guide a {color:#baff00}
 .worksheet-cover {margin:0;overflow:hidden;border:1px solid #364048;border-radius:12px;max-width:430px}
 .worksheet-cover img {display:block;width:100%;height:auto}
 @media(max-width:760px) {.hero {grid-template-columns:1fr}.worksheet-cover img {aspect-ratio:2/1;object-fit:cover}}
+
+@media print {
+  #print-root .paper { padding: 4mm; transform: none; }
+  #print-root .questions { row-gap: 5mm; padding: 4mm 0; }
+  #print-root .question { break-inside: avoid; }
+  #print-root .question span, #print-root h3, #print-root .copyrow { overflow-wrap: anywhere; }
+  #print-root .wordgrid span[style] { outline: 1px solid currentColor; }
+}
