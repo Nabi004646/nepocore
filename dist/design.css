@@ -70,3 +70,25 @@ body.neo-design {
  .directory-title>div:first-child {max-width:76%}
  .neo-design .topbar #motion-toggle {display:none}
 }
+
+/* Keep tool workspaces readable from small phones to wide displays. */
+.neo-design .tool-layout,.neo-design .tool-panel,.neo-design .tool-panel form,.neo-design .form-grid,.neo-design .field {min-width:0}
+.neo-design .tool-panel :is(input:not([type=checkbox]):not([type=radio]),textarea,select){max-width:100%;min-width:0}
+.neo-design .tool-panel :is(pre,.table-scroll){max-width:100%;overflow-x:auto}
+.neo-design .tool-panel :is(.result-value,.result-details dd,.form-note){overflow-wrap:anywhere}
+.neo-design .form-actions,.neo-design .result-actions{flex-wrap:wrap;row-gap:.55rem}
+.neo-design .edit-inputs{display:inline-flex;align-items:center;min-height:44px;margin-top:.9rem}
+.neo-design .score-reference{margin-block:.75rem}
+.neo-design .score-reference summary{cursor:pointer;font-weight:650;padding-block:.55rem}
+.neo-design .tool-cover img,.neo-design .shortcut-picture{display:block;width:100%;height:auto;aspect-ratio:8/3;object-fit:contain}
+.neo-design .shortcut-picture{border-radius:.5rem;margin-bottom:.5rem}
+#tool-input,#tool-result h2,#catalog-grid,.form-error .error-box{scroll-margin-top:1rem}
+@media (min-width:1001px) and (max-width:1200px){.neo-design .tool-layout{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:1rem}}
+@media (max-width:760px){.neo-design .tool-layout{grid-template-columns:minmax(0,1fr)}.neo-design .tool-panel{padding:clamp(14px,3vw,22px)}}
+@media (max-width:600px){
+ .neo-design .tool-panel input,.neo-design .tool-panel select,.neo-design .tool-panel textarea{font-size:16px}
+ .neo-design .tool-panel :is(.btn,select,input:not([type=radio]):not([type=checkbox]):not([type=range])),.neo-design .tool-quick-actions .btn{min-height:44px}
+ .neo-design .form-grid{grid-template-columns:minmax(0,1fr)}
+ .neo-design .tool-cover{max-width:26rem}
+ .neo-design .tool-panel .data-table{font-size:.875rem}
+}
