@@ -58,8 +58,8 @@ export async function getMember(c: AppContext) {
   const { data: { user } } = await session.auth.getUser();
   if (!user?.email_confirmed_at) return null;
   const db = database(c.env);
-  const profile = optionalData(await db.from('profiles').select('display_name,country,status').eq('user_id', user.id).maybeSingle());
-  if (!profile) throw new Error('User profile is unavailable');
+  const profile = optionalData(await db.from('nepocore_profiles').select('display_name,country,status').eq('user_id', user.id).maybeSingle());
+  if (!profile) return null;
   return { session, user, db, profile };
 }
 
@@ -75,5 +75,5 @@ export async function hasAdminAccess(m: NonNullable<Awaited<ReturnType<typeof ge
     && entry.timestamp >= now - 900 && entry.timestamp <= now + 30
   );
   if (!recent) return false;
-  return Boolean(optionalData(await m.db.from('user_roles').select('role').eq('user_id', m.user.id).eq('role', 'admin').maybeSingle()));
+  return Boolean(optionalData(await m.db.from('nepocore_user_roles').select('role').eq('user_id', m.user.id).eq('role', 'admin').maybeSingle()));
 }

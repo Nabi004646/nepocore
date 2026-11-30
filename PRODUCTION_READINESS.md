@@ -4,7 +4,7 @@
 | --- | --- |
 | Video inventory and verified callbacks | Disabled pending written approval and documented provider protocol |
 | Live payout destinations and withdrawals | Disabled pending approved country/payment combinations, minimum, processing terms and test payments |
-| Hosted account flow | Requires a dedicated Supabase project, migration, Turnstile, email and verified admin enrollment |
+| Hosted account flow | Requires the migration, compatible shared Auth settings or a dedicated Supabase project, Turnstile, email and verified admin enrollment |
 | Legal and operating policies | Confirm legal identity, support contact, minimum age, supported countries, privacy retention and settlement terms before opening registration |
 | Cloudflare domain cutover | Requires a verified staging Worker and migration of the current Pages domain |
 | Live callback validity and replay tests | Requires the provider sandbox. Current HTTP tests verify safe rejection while disabled. The local database suite covers trusted-event idempotency and reversals. |

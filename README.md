@@ -20,12 +20,12 @@ The database suite applies the migration in an ephemeral PostgreSQL engine with 
 
 ## Supabase setup
 
-1. Create a dedicated project and apply the migration in `supabase/migrations`. Use a fresh database because this migration creates tables in the public schema and a trigger on new Auth users.
-2. Enable email confirmations, disable anonymous sign-in and use a production SMTP provider. Set the Site URL and approved redirects to the intended HTTPS origin. Set the email confirmation template link to `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}`. Enable Turnstile in Supabase Auth and supply the Turnstile **secret** there. Set the site key in the Worker.
+1. Apply the migration in `supabase/migrations`. A dedicated Supabase project is preferred. The deployment supports the shared portfolio project through namespaced application tables and a signup trigger scoped to rewards registrations.
+2. Enable email confirmations, disable anonymous sign-in and use a production SMTP provider. Set the Site URL and approved redirects to the intended HTTPS origin. For a shared project, preserve its Site URL and email template and allow the rewards origin plus `/auth/confirm` for PKCE. For a dedicated project, the template can instead link to `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}`. Enable Turnstile in Supabase Auth and supply the Turnstile **secret** there. Set the site key in the Worker.
 3. Set short access-token expiry and enable TOTP. Create and verify the first administrator account, then use the Supabase SQL editor to grant it administrator access using its verified user ID.
 
 ```sql
-insert into public.user_roles (user_id, role)
+insert into public.nepocore_user_roles (user_id, role)
 values ('ADMIN_USER_UUID', 'admin');
 ```
 
@@ -42,7 +42,7 @@ Deploy with Wrangler from an authenticated account after setting the target. Run
 
 - Collect written approval for the precise website origin, cash rewards for video views, operator country and each allowed viewing country.
 - Obtain the official web integration and sandbox. Confirm authenticated server verifications, required timestamps, campaign and user mapping, event IDs, settlement, reversal and retry semantics.
-- Implement its protocol in the adapter. Pass only authenticated, normalized events to `record_ad_event`. Verify the provider event timestamp and session linkage before recording it. For out-of-order events, use the provider's retry or reconciliation process. Test both before launch.
+- Implement its protocol in the adapter. Pass only authenticated, normalized events to `nepocore_record_ad_event`. Verify the provider event timestamp and session linkage before recording it. For out-of-order events, use the provider's retry or reconciliation process. Test both before launch.
 - Activate individually approved campaigns and countries only once the integration passes real provider sandbox tests. Pausing blocks new inventory and pending credits. Previously recorded pending credits can still settle or reverse.
 
 ## Wallet and payouts

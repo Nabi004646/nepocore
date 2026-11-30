@@ -2,7 +2,7 @@ import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import type { Child } from 'hono/jsx';
 import { handleWebhook, adscend } from './ads.ts';
-import { auth, getMember, hasAdminAccess, optionalData, requireData } from './backend.ts';
+import { auth, database, getMember, hasAdminAccess, optionalData, requireData } from './backend.ts';
 import type { AppContext, AppEnv } from './backend.ts';
 import { seal, unseal } from './crypto.ts';
 import { isUuid, money, parseCents, parseDestination } from './money.ts';
@@ -20,7 +20,7 @@ function page(c: AppContext, title: string, children: Child, member = false, ava
 }
 
 async function wallet(m: Member): Promise<Balances> {
-  return requireData(await m.db.rpc('wallet_summary', { p_user: m.user.id }));
+  return requireData(await m.db.rpc('nepocore_wallet_summary', { p_user: m.user.id }));
 }
 
 app.use('*', async (c, next) => {
@@ -80,15 +80,28 @@ for (const signup of [false, true]) {
     if (!email || email.length > 254 || !password || new TextEncoder().encode(password).length > 72
       || (signup && password.length < 12) || !captchaToken) return authForm(c, signup, 'Check the form and try again.');
     if (signup) {
-      const { error } = await client.auth.signUp({ email, password, options: { captchaToken, emailRedirectTo: c.env.SITE_ORIGIN + '/auth/confirm' } });
+      const { error } = await client.auth.signUp({ email, password, options: { data: { nepocore_rewards_signup: 'v1' }, captchaToken, emailRedirectTo: c.env.SITE_ORIGIN + '/auth/confirm' } });
       return authForm(c, signup, error ? 'Registration could not be completed. Check the form and try again.' : 'Check your email for a confirmation link.');
     }
     const { error } = await client.auth.signInWithPassword({ email, password, options: { captchaToken } });
-    return error ? authForm(c, signup, 'Sign-in failed. Check your details and verify your email.') : c.redirect('/dashboard', 303);
+    if (error) return authForm(c, signup, 'Sign-in failed. Check your details and verify your email.');
+    const { data: { user } } = await client.auth.getUser();
+    const profile = user && optionalData(await database(c.env).from('nepocore_profiles').select('user_id').eq('user_id', user.id).maybeSingle());
+    if (!profile) {
+      await client.auth.signOut({ scope: 'local' });
+      return authForm(c, signup, 'Sign-in failed. Check your details and verify your email.');
+    }
+    return c.redirect('/dashboard', 303);
   });
 }
 
-app.get('/auth/confirm', c => {
+app.get('/auth/confirm', async c => {
+  const code = c.req.query('code') ?? '';
+  if (isUuid(code)) {
+    const client = auth(c);
+    const result = await client?.auth.exchangeCodeForSession(code);
+    return c.redirect(result && !result.error ? '/dashboard' : '/login', 303);
+  }
   const token = c.req.query('token_hash') ?? '';
   if (!/^[a-f0-9]{32,128}$/i.test(token)) return c.redirect('/login', 303);
   c.header('Referrer-Policy', 'no-referrer');
@@ -119,7 +132,7 @@ function memberRoute(handler: (c: AppContext, m: Member) => Response | Promise<R
 app.get('/dashboard', memberRoute(async (c, m) => {
   const midnight = new Date().toISOString().slice(0, 10);
   const [balance, sessions] = await Promise.all([
-    wallet(m), m.db.from('ad_sessions').select('id', { count: 'exact', head: true }).eq('user_id', m.user.id).eq('status', 'complete').gte('ended_at', midnight)
+    wallet(m), m.db.from('nepocore_ad_sessions').select('id', { count: 'exact', head: true }).eq('user_id', m.user.id).eq('status', 'complete').gte('ended_at', midnight)
   ]);
   if (sessions.error) throw sessions.error;
   return page(c, 'Dashboard', <><p class="eyebrow">YOUR ACCOUNT</p><h1>Dashboard</h1><Stats items={[
@@ -135,14 +148,14 @@ app.get('/ads', memberRoute(async (c, m) => {
 app.get('/ads/:session', memberRoute(async (c, m) => {
   const id = c.req.param('session') || '';
   if (!isUuid(id)) return c.notFound();
-  const session = optionalData(await m.db.from('ad_sessions').select('status,expires_at').eq('id', id).eq('user_id', m.user.id).maybeSingle());
+  const session = optionalData(await m.db.from('nepocore_ad_sessions').select('status,expires_at').eq('id', id).eq('user_id', m.user.id).maybeSingle());
   if (!session) return c.notFound();
   return page(c, 'Ad session', <><h1>Ad session</h1><Empty title={session.status === 'complete' ? 'View verified' : 'Campaign unavailable'} detail="Open Watch Ads to review eligible campaigns."/><a href="/ads">Back to ads</a></>, true);
 }));
 app.post('/webhooks/:provider', c => handleWebhook(c.req.raw, c.req.param('provider')));
 
 async function ledger(m: Member, before?: number) {
-  let query = m.db.from('ledger_entries').select('id,created_at,kind,bucket,cents').eq('user_id', m.user.id).order('id', { ascending: false }).limit(51);
+  let query = m.db.from('nepocore_ledger_entries').select('id,created_at,kind,bucket,cents').eq('user_id', m.user.id).order('id', { ascending: false }).limit(51);
   if (before) query = query.lt('id', before);
   return requireData(await query);
 }
@@ -162,7 +175,7 @@ app.get('/wallet', memberRoute(async (c, m) => {
 app.get('/transactions', memberRoute(async (c, m) => {
   const before = Number(c.req.query('before'));
   const [entries, requests] = await Promise.all([ledger(m, Number.isSafeInteger(before) && before > 0 ? before : undefined),
-    m.db.from('withdrawals').select('created_at,cents,status').eq('user_id', m.user.id).order('created_at', { ascending: false }).limit(50)
+    m.db.from('nepocore_withdrawals').select('created_at,cents,status').eq('user_id', m.user.id).order('created_at', { ascending: false }).limit(50)
   ]);
   return page(c, 'Transactions', <><h1>Transactions</h1><h2>Wallet ledger</h2>{entryRecords(entries.slice(0, 50))}
     {entries.length > 50 && <p><a href={'/transactions?before=' + entries[49].id}>Older wallet entries</a></p>}
@@ -170,7 +183,7 @@ app.get('/transactions', memberRoute(async (c, m) => {
 }));
 
 app.get('/profile', memberRoute(async (c, m) => {
-  const role = optionalData(await m.db.from('user_roles').select('role').eq('user_id', m.user.id).maybeSingle());
+  const role = optionalData(await m.db.from('nepocore_user_roles').select('role').eq('user_id', m.user.id).maybeSingle());
   return page(c, 'Profile', <><h1>Profile</h1><div class="card"><p>{m.user.email} · Email verified</p><p>Country {m.profile.country ?? 'unconfirmed'}</p>
     <form class="stack" method="post" action="/profile"><label>Display name<input name="display_name" maxlength={80} value={m.profile.display_name}/></label><button>Save profile</button></form>
     {role && <p><a href="/admin">Open admin</a></p>}<form method="post" action="/logout"><button>Sign out</button></form></div></>, true);
@@ -178,14 +191,14 @@ app.get('/profile', memberRoute(async (c, m) => {
 app.post('/profile', memberRoute(async (c, m) => {
   const display_name = field(await c.req.formData(), 'display_name');
   if (display_name.length > 80) return c.text('Display name is too long.', 400);
-  requireData(await m.db.from('profiles').update({ display_name }).eq('user_id', m.user.id));
+  requireData(await m.db.from('nepocore_profiles').update({ display_name }).eq('user_id', m.user.id));
   return c.redirect('/profile', 303);
 }));
 
 app.get('/withdraw', memberRoute(async (c, m) => {
   const [balance, settings, methods] = await Promise.all([wallet(m),
-    m.db.from('settings').select('withdrawals_enabled,minimum_cents,maintenance,countries').single(),
-    m.db.from('payout_options').select('method').eq('country', m.profile.country ?? '--').eq('enabled', true)]);
+    m.db.from('nepocore_settings').select('withdrawals_enabled,minimum_cents,maintenance,countries').single(),
+    m.db.from('nepocore_payout_options').select('method').eq('country', m.profile.country ?? '--').eq('enabled', true)]);
   const config = requireData(settings);
   const options = requireData(methods);
   const enabled = c.env.DESTINATION_KEY && config.withdrawals_enabled && config.minimum_cents && !config.maintenance
@@ -211,7 +224,7 @@ app.post('/withdraw', memberRoute(async (c, m) => {
   const destination = parseDestination(method, form);
   if (!c.env.DESTINATION_KEY || !m.profile.country) return c.text('Withdrawals unavailable.', 503);
   if (!amount || !isUuid(key) || !destination) return c.text('Check withdrawal details.', 400);
-  const { error } = await m.db.rpc('request_withdrawal', {
+  const { error } = await m.db.rpc('nepocore_request_withdrawal', {
     p_user: m.user.id, p_cents: amount, p_method: method, p_country: m.profile.country, p_key: key,
     p_cipher: await seal(c.env.DESTINATION_KEY, m.user.id + ':' + key, destination.fields), p_mask: destination.mask
   });
@@ -225,7 +238,7 @@ const adminNav = <nav aria-label="Admin" class="admin-nav"><a href="/admin">Over
 function adminRoute(handler: (c: AppContext, m: Member) => Response | Promise<Response>) {
   return memberRoute(async (c, m) => {
     if (!(await hasAdminAccess(m))) {
-      const admin = optionalData(await m.db.from('user_roles').select('role').eq('user_id', m.user.id).maybeSingle());
+      const admin = optionalData(await m.db.from('nepocore_user_roles').select('role').eq('user_id', m.user.id).maybeSingle());
       return admin ? c.redirect('/admin/mfa', 303) : c.text('Forbidden', 403);
     }
     return handler(c, m);
@@ -233,7 +246,7 @@ function adminRoute(handler: (c: AppContext, m: Member) => Response | Promise<Re
 }
 
 const mfaRoute = (handler: (c: AppContext, m: Member) => Promise<Response>) => memberRoute(async (c, m) => {
-  const role = optionalData(await m.db.from('user_roles').select('role').eq('user_id', m.user.id).maybeSingle());
+  const role = optionalData(await m.db.from('nepocore_user_roles').select('role').eq('user_id', m.user.id).maybeSingle());
   return role ? handler(c, m) : c.text('Forbidden', 403);
 });
 function mfaForm(c: AppContext, id?: string, qr?: string, secret?: string, message?: string) {
@@ -272,15 +285,15 @@ function adminPage(c: AppContext, title: string, content: Child) {
 }
 app.get('/admin', adminRoute(async (c, m) => {
   const [users, withdrawals, campaigns] = await Promise.all([
-    m.db.from('profiles').select('user_id', { head: true, count: 'exact' }),
-    m.db.from('withdrawals').select('id', { head: true, count: 'exact' }).in('status', ['pending','approved']),
-    m.db.from('campaigns').select('id', { head: true, count: 'exact' }).eq('active', true)
+    m.db.from('nepocore_profiles').select('user_id', { head: true, count: 'exact' }),
+    m.db.from('nepocore_withdrawals').select('id', { head: true, count: 'exact' }).in('status', ['pending','approved']),
+    m.db.from('nepocore_campaigns').select('id', { head: true, count: 'exact' }).eq('active', true)
   ]);
   if (users.error || withdrawals.error || campaigns.error) throw new Error('Admin counts unavailable');
   return adminPage(c, 'Admin overview', <Stats items={[['Users', String(users.count)], ['Open withdrawals', String(withdrawals.count)], ['Active campaigns', String(campaigns.count)]]}/>);
 }));
 app.get('/admin/providers', adminRoute(async (c, m) => {
-  const rows = requireData(await m.db.from('provider_configs').select('key,name,approval_reference,countries,formats,enabled').order('name'));
+  const rows = requireData(await m.db.from('nepocore_provider_configs').select('key,name,approval_reference,countries,formats,enabled').order('name'));
   return adminPage(c, 'Providers', <Records fields={['Provider','Status','Approval','Countries','Formats','Action']} rows={rows.map(row => [
     row.name, row.enabled ? 'Enabled in database' : 'Paused', row.approval_reference ?? 'Pending', row.countries.join(', ') || '—', row.formats.join(', ') || '—',
     row.enabled ? <form method="post" action="/admin/providers/pause"><input type="hidden" name="provider" value={row.key}/><button>Pause</button></form> : 'Adapter disabled'
@@ -289,18 +302,18 @@ app.get('/admin/providers', adminRoute(async (c, m) => {
 app.post('/admin/providers/pause', adminRoute(async (c, m) => {
   const provider = field(await c.req.formData(), 'provider');
   if (!/^[a-z0-9_-]{1,40}$/.test(provider)) return c.text('Invalid provider.', 400);
-  optionalData(await m.db.rpc('admin_change', { p_actor: m.user.id, p_action: 'pause_provider', p_target: provider, p_value: '' }));
+  optionalData(await m.db.rpc('nepocore_admin_change', { p_actor: m.user.id, p_action: 'pause_provider', p_target: provider, p_value: '' }));
   return c.redirect('/admin/providers', 303);
 }));
 app.get('/admin/campaigns', adminRoute(async (c, m) => {
-  const rows = requireData(await m.db.from('campaigns').select('name,provider,format,reward_cents,active').limit(100));
+  const rows = requireData(await m.db.from('nepocore_campaigns').select('name,provider,format,reward_cents,active').limit(100));
   return adminPage(c, 'Campaigns', <><p>Campaign creation opens after a provider and its video inventory are approved.</p><Records fields={['Campaign','Provider','Format','Reward','Status']} rows={rows.map(row => [row.name, row.provider, row.format, money(row.reward_cents), row.active ? 'Active' : 'Paused'])}/></>);
 }));
 app.get('/admin/users', adminRoute(async (c, m) => {
   const q = (c.req.query('q') ?? '').trim().slice(0, 80);
-  let profiles = m.db.from('profiles').select('user_id,display_name,country,status').order('created_at', { ascending: false }).limit(50);
+  let profiles = m.db.from('nepocore_profiles').select('user_id,display_name,country,status').order('created_at', { ascending: false }).limit(50);
   if (q) profiles = isUuid(q) ? profiles.eq('user_id', q) : profiles.ilike('display_name', '%' + q.replace(/[\\%_*]/g, '') + '%');
-  const [users, flags] = await Promise.all([profiles, m.db.from('fraud_flags').select('id,user_id,reason,severity').is('reviewed_at', null).limit(50)]);
+  const [users, flags] = await Promise.all([profiles, m.db.from('nepocore_fraud_flags').select('id,user_id,reason,severity').is('reviewed_at', null).limit(50)]);
   return adminPage(c, 'Users', <><form class="stack card" method="get"><label>Search by display name or user ID<input name="q" value={q}/></label><button>Search</button></form>
     <Records fields={['ID','Name','Country','Status','Action','Country verification']} rows={requireData(users).map(row => [
       row.user_id,row.display_name,row.country ?? '—',row.status,<form method="post" action="/admin/users/status"><input type="hidden" name="id" value={row.user_id}/><input type="hidden" name="status" value={row.status === 'active' ? 'suspended' : 'active'}/><button>{row.status === 'active' ? 'Suspend' : 'Restore'}</button></form>,<form class="stack" method="post" action="/admin/users/country"><input type="hidden" name="id" value={row.user_id}/><label>Verified country<input name="country" pattern="[A-Z]{2}" maxlength={2} required/></label><button>Save country</button></form>
@@ -313,7 +326,7 @@ for (const [route, action] of [['status','user_status'], ['flag','review_flag']]
     const form = await c.req.formData();
     const target = field(form, 'id');
     if (!isUuid(target)) return c.text('Invalid ID.', 400);
-    optionalData(await m.db.rpc('admin_change', { p_actor: m.user.id, p_action: action, p_target: target, p_value: field(form, 'status') }));
+    optionalData(await m.db.rpc('nepocore_admin_change', { p_actor: m.user.id, p_action: action, p_target: target, p_value: field(form, 'status') }));
     return c.redirect('/admin/users', 303);
   }));
 }
@@ -323,13 +336,13 @@ app.post('/admin/users/country', adminRoute(async (c, m) => {
   const target = field(form, 'id');
   const country = field(form, 'country');
   if (!isUuid(target) || !/^[A-Z]{2}$/.test(country)) return c.text('Invalid user or country.', 400);
-  optionalData(await m.db.rpc('admin_change', { p_actor: m.user.id, p_action: 'set_country', p_target: target, p_value: country }));
+  optionalData(await m.db.rpc('nepocore_admin_change', { p_actor: m.user.id, p_action: 'set_country', p_target: target, p_value: country }));
   return c.redirect('/admin/users', 303);
 }));
 
 app.get('/admin/withdrawals', adminRoute(async (c, m) => {
-  const rows = requireData(await m.db.from('withdrawals').select('id,user_id,cents,status,created_at,method_id').order('created_at', { ascending: false }).limit(100));
-  const methods = rows.length ? requireData(await m.db.from('withdrawal_methods').select('id,masked_label').in('id', rows.map(row => row.method_id))) : [];
+  const rows = requireData(await m.db.from('nepocore_withdrawals').select('id,user_id,cents,status,created_at,method_id').order('created_at', { ascending: false }).limit(100));
+  const methods = rows.length ? requireData(await m.db.from('nepocore_withdrawal_methods').select('id,masked_label').in('id', rows.map(row => row.method_id))) : [];
   const masks = new Map(methods.map(row => [row.id, row.masked_label]));
   return adminPage(c, 'Withdrawals', <Records fields={['Requested','User','Amount','Destination','Status','Review']} rows={rows.map(row => [
     date(row.created_at), row.user_id, money(row.cents), masks.get(row.method_id) ?? '—', row.status,
@@ -351,30 +364,30 @@ app.post('/admin/withdrawals/review', adminRoute(async (c, m) => {
   const note = field(form, 'note');
   if (!isUuid(id) || !['approved','rejected','paid'].includes(status) || (status === 'paid' && !reference)
     || reference.length > 100 || note.length > 500) return c.text('Check the review details.', 400);
-  const { error } = await m.db.rpc('review_withdrawal', { p_actor: m.user.id, p_id: id, p_status: status, p_reference: reference, p_note: note });
+  const { error } = await m.db.rpc('nepocore_review_withdrawal', { p_actor: m.user.id, p_id: id, p_status: status, p_reference: reference, p_note: note });
   if (error) return c.text('The withdrawal review could not be recorded. Refresh the queue and check its status.', 409);
   return c.redirect('/admin/withdrawals', 303);
 }));
 app.post('/admin/withdrawals/destination', adminRoute(async (c, m) => {
   const id = field(await c.req.formData(), 'id');
   if (!isUuid(id) || !c.env.DESTINATION_KEY) return c.text('Destination unavailable.', 404);
-  const row = optionalData(await m.db.rpc('reveal_destination', { p_actor: m.user.id, p_id: id }));
+  const row = optionalData(await m.db.rpc('nepocore_reveal_destination', { p_actor: m.user.id, p_id: id }));
   if (!row?.cipher) return c.text('Destination unavailable.', 404);
   const details = await unseal(c.env.DESTINATION_KEY, row.user_id + ':' + row.request_key, row.cipher);
   return adminPage(c, 'Payout details', <><p>Withdrawal {id}</p><dl class="card details">{Object.entries(details).map(([key, value]) => <><dt>{key}</dt><dd>{value}</dd></>)}</dl><a href="/admin/withdrawals">Back to withdrawals</a></>);
 }));
 app.get('/admin/ledger', adminRoute(async (c, m) => {
   const user = (c.req.query('user') ?? '').trim();
-  let query = m.db.from('ledger_entries').select('id,user_id,created_at,kind,bucket,cents').order('id', { ascending: false }).limit(100);
+  let query = m.db.from('nepocore_ledger_entries').select('id,user_id,created_at,kind,bucket,cents').order('id', { ascending: false }).limit(100);
   if (isUuid(user)) query = query.eq('user_id', user);
   const rows = requireData(await query);
-  const audit = requireData(await m.db.from('admin_audit_logs').select('actor,action,target,created_at').order('id', { ascending: false }).limit(30));
+  const audit = requireData(await m.db.from('nepocore_admin_audit_logs').select('actor,action,target,created_at').order('id', { ascending: false }).limit(30));
   return adminPage(c, 'Ledger', <><form class="stack card" method="get"><label>Filter by user ID<input name="user" value={user} maxlength={36}/></label><button>Filter</button></form>
     <Records fields={['ID','User','Date','Activity','Balance','USD']} rows={rows.map(row => [row.id,row.user_id,date(row.created_at),label(row.kind),row.bucket,money(row.cents)])}/>
     <h2>Recent audit log</h2><Records fields={['Date','Actor','Action','Target']} rows={audit.map(row => [date(row.created_at),row.actor,label(row.action),row.target])}/></>);
 }));
 app.get('/admin/settings', adminRoute(async (c, m) => {
-  const settings = requireData(await m.db.from('settings').select('withdrawals_enabled,minimum_cents,countries,maintenance').single());
+  const settings = requireData(await m.db.from('nepocore_settings').select('withdrawals_enabled,minimum_cents,countries,maintenance').single());
   return adminPage(c, 'Settings', <><Stats items={[
     ['Withdrawals', settings.withdrawals_enabled ? 'Enabled' : 'Disabled'], ['Minimum withdrawal', settings.minimum_cents ? money(settings.minimum_cents) : 'Not set'],
     ['Payout countries', settings.countries.join(', ') || 'None'], ['Currency', 'USD']
@@ -387,7 +400,7 @@ app.post('/admin/settings', adminRoute(async (c, m) => {
   const minimum = field(form, 'minimum');
   const cents = minimum ? parseCents(minimum) : null;
   if (!['on','off'].includes(maintenance) || (minimum && !cents)) return c.text('Check settings.', 400);
-  optionalData(await m.db.rpc('admin_change', { p_actor: m.user.id, p_action: 'settings', p_target: maintenance, p_value: cents === null ? '' : String(cents) }));
+  optionalData(await m.db.rpc('nepocore_admin_change', { p_actor: m.user.id, p_action: 'settings', p_target: maintenance, p_value: cents === null ? '' : String(cents) }));
   return c.redirect('/admin/settings', 303);
 }));
 
