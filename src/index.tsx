@@ -169,7 +169,7 @@ app.get('/wallet', memberRoute(async (c, m) => {
     ['Available', money(balance.available)], ['Pending', money(balance.pending)], ['Reserved', money(balance.reserved)],
     ['Lifetime paid', money(balance.paid)], ['Reversed', money(balance.reversed)]
   ]}/><div class="page-actions"><a class="button" href="/withdraw">Withdrawal options</a><a href="/transactions">Transaction history</a></div>
-    <h2>Recent wallet activity</h2>{entryRecords(entries.slice(0, 5))}</>, true, balance.available);
+    <div class="section-heading"><h2>Recent wallet activity</h2><a class="tile-link" href="/transactions">View history <span aria-hidden="true">↗</span></a></div>{entryRecords(entries.slice(0, 5))}</>, true, balance.available);
 }));
 
 app.get('/transactions', memberRoute(async (c, m) => {
@@ -184,9 +184,14 @@ app.get('/transactions', memberRoute(async (c, m) => {
 
 app.get('/profile', memberRoute(async (c, m) => {
   const role = optionalData(await m.db.from('nepocore_user_roles').select('role').eq('user_id', m.user.id).maybeSingle());
-  return page(c, 'Profile', <><h1>Profile</h1><div class="card"><p>{m.user.email} · Email verified</p><p>Country {m.profile.country ?? 'unconfirmed'}</p>
-    <form class="stack" method="post" action="/profile"><label>Display name<input name="display_name" maxlength={80} value={m.profile.display_name}/></label><button>Save profile</button></form>
-    {role && <p><a href="/admin">Open admin</a></p>}<form method="post" action="/logout"><button>Sign out</button></form></div></>, true);
+  return page(c, 'Profile', <><h1>Profile</h1><div class="profile-collage">
+    <section class="card profile-edit"><h2>Account details</h2><p class="profile-email">{m.user.email}</p>
+      <form class="stack" method="post" action="/profile"><label>Display name<input name="display_name" maxlength={80} value={m.profile.display_name}/></label><button>Save profile</button></form>
+    </section>
+    <section class="card profile-status"><h2>Verification</h2><dl><div><dt>Email</dt><dd class="status-verified">Verified</dd></div><div><dt>Country</dt><dd>{m.profile.country ?? 'Unconfirmed'}</dd></div></dl></section>
+  </div><div class="card account-actions">{role && <a class="tile-link" href="/admin">Open admin <span aria-hidden="true">↗</span></a>}
+    <form method="post" action="/logout"><button class="button-secondary">Sign out</button></form>
+  </div></>, true);
 }));
 app.post('/profile', memberRoute(async (c, m) => {
   const display_name = field(await c.req.formData(), 'display_name');
@@ -203,8 +208,8 @@ app.get('/withdraw', memberRoute(async (c, m) => {
   const options = requireData(methods);
   const enabled = c.env.DESTINATION_KEY && config.withdrawals_enabled && config.minimum_cents && !config.maintenance
     && config.countries.includes(m.profile.country) && options.length;
-  return page(c, 'Withdraw', <><h1>Withdraw</h1><p>Available {money(balance.available)}</p>
-    {enabled ? options.map(({method}) => <form class="card stack" method="post" action="/withdraw">
+  return page(c, 'Withdraw', <><div class="section-heading"><h1>Withdraw</h1><span class="balance">Available {money(balance.available)}</span></div>
+    {enabled ? <div class="payout-grid">{options.map(({method}) => <form class="card stack" method="post" action="/withdraw">
       <h2>{method === 'esewa' ? 'eSewa' : 'Bank transfer'}</h2><input type="hidden" name="method" value={method}/>
       <input type="hidden" name="key" value={crypto.randomUUID()}/>
       <label>Amount in USD · minimum {money(config.minimum_cents)}<input name="amount" inputmode="decimal" required maxlength={11}/></label>
@@ -214,7 +219,7 @@ app.get('/withdraw', memberRoute(async (c, m) => {
         <label>Bank account or IBAN<input name="account" required maxlength={42}/></label>
         <label>Routing details, if required<input name="routing" maxlength={40}/></label></>}
       <button>Request withdrawal</button>
-    </form>) : <Empty title="Withdrawals unavailable" detail="Payout options will appear once they are supported in your country."/>}</>, true, balance.available);
+    </form>)}</div> : <Empty title="Withdrawals unavailable" detail="Payout options will appear once they are supported in your country."/>}</>, true, balance.available);
 }));
 app.post('/withdraw', memberRoute(async (c, m) => {
   const form = await c.req.formData();
