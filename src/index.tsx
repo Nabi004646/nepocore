@@ -79,7 +79,12 @@ app.get('/auth/google/callback', async c => {
   const code = c.req.query('code');
   if (!client || !code || !googleConfigured(c)) return authForm(c, false, 'Google sign-in was not completed.');
   const { data, error } = await client.auth.exchangeCodeForSession(code);
-  if (error || !data.user?.email_confirmed_at || data.user.app_metadata.provider !== 'google' && !data.user.identities?.some(identity => identity.provider === 'google')) {
+  if (error) {
+    const { data: existing } = await client.auth.getUser();
+    if (existing.user?.email_confirmed_at) return c.redirect('/dashboard', 303);
+    return authForm(c, false, 'Google sign-in could not be verified. Please try again.');
+  }
+  if (!data.user?.email_confirmed_at || data.user.app_metadata.provider !== 'google' && !data.user.identities?.some(identity => identity.provider === 'google')) {
     await client.auth.signOut({ scope: 'local' });
     return authForm(c, false, 'Google sign-in could not be verified.');
   }
@@ -118,7 +123,11 @@ async function authForm(c: AppContext, signup: boolean, message?: string) {
 
 for (const signup of [false, true]) {
   const route = signup ? '/signup' : '/login';
-  app.get(route, c => authForm(c, signup));
+  app.get(route, async c => {
+    const session = await auth(c)?.auth.getUser();
+    if (session?.data.user?.email_confirmed_at) return c.redirect('/dashboard', 303);
+    return authForm(c, signup);
+  });
   app.post(route, async c => {
     const client = auth(c);
     if (!client || !c.env.TURNSTILE_SITE_KEY || !c.env.SUPABASE_SECRET_KEY) return c.text('Authentication unavailable', 503);
@@ -327,7 +336,7 @@ const mfaRoute = (handler: (c: AppContext, m: Member) => Promise<Response>) => m
 });
 function mfaForm(c: AppContext, id?: string, qr?: string, secret?: string, message?: string) {
   const safeQr = qr?.startsWith('data:image/svg+xml;utf-8,') ? qr : undefined;
-  return page(c, 'Admin verification', <><h1>Admin verification</h1>{message && <p class="notice">{message}</p>}
+  return page(c, 'Admin verification', <><h1>Admin verification</h1><p>Verify with your authenticator to open the admin panel for 15 minutes.</p>{message && <p class="notice">{message}</p>}
     {id ? <form method="post" action="/admin/mfa/verify" class="stack card">
       {safeQr && <img src={safeQr} alt="Authenticator setup QR code" width="240" height="240"/>}
       {secret && <p>Authenticator setup key <code>{secret}</code></p>}
@@ -357,7 +366,7 @@ app.post('/admin/mfa/verify', mfaRoute(async (c, m) => {
 }));
 
 function adminPage(c: AppContext, title: string, content: Child) {
-  return page(c, title, <><h1>{title}</h1>{adminNav(c.req.path)}{content}</>, true);
+  return page(c, title, <><div class="section-heading"><h1>{title}</h1><form method="post" action="/logout"><button class="button-secondary">Sign out</button></form></div>{adminNav(c.req.path)}{content}</>, true);
 }
 app.get('/admin', adminRoute(async (c, m) => {
   const [users, withdrawals, campaigns] = await Promise.all([
