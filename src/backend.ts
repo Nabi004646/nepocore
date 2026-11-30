@@ -21,12 +21,17 @@ export type AppContext = Context<AppEnv>;
 export function auth(c: AppContext) {
   if (!c.env.SUPABASE_URL || !c.env.SUPABASE_PUBLISHABLE_KEY) return null;
   return createServerClient(c.env.SUPABASE_URL, c.env.SUPABASE_PUBLISHABLE_KEY, {
-    cookieOptions: { httpOnly: true, sameSite: 'lax', secure: new URL(c.req.url).protocol === 'https:', path: '/' },
+    cookieOptions: {
+      httpOnly: true, sameSite: 'lax', secure: c.env.SITE_ORIGIN.startsWith('https:'),
+      path: '/'
+    },
     cookies: {
       getAll: () => Object.entries(getCookie(c)).map(([name, value]) => ({ name, value })),
       setAll(cookies) {
         for (const { name, value, options } of cookies) {
-          setCookie(c, name, value, { ...options, sameSite: 'Lax' });
+          // Preserve Supabase's persistent expiry and zero-age cookie removals.
+          setCookie(c, name, value, { ...options, path: '/', httpOnly: true,
+            secure: c.env.SITE_ORIGIN.startsWith('https:'), sameSite: 'Lax' });
         }
       }
     }
@@ -75,5 +80,8 @@ export async function hasAdminAccess(m: NonNullable<Awaited<ReturnType<typeof ge
     && entry.timestamp >= now - 900 && entry.timestamp <= now + 30
   );
   if (!recent) return false;
+  // getMember obtains the user from Auth, so a removed factor cannot keep
+  // granting admin access through a previously issued token.
+  if (!m.user.factors?.some(factor => factor.factor_type === 'totp' && factor.status === 'verified')) return false;
   return Boolean(optionalData(await m.db.from('nepocore_user_roles').select('role').eq('user_id', m.user.id).eq('role', 'admin').maybeSingle()));
 }
