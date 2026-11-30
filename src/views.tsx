@@ -36,7 +36,7 @@ export function Layout(props: { title: string; name: string; path: string; membe
     || (href === '/wallet' && ['/withdraw', '/transactions'].includes(props.path));
   return <html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
     <meta name="theme-color" content="#0b0d0b"/>
-    <title>{props.title} | {props.name}</title><link rel="stylesheet" href="/layout.css?v=rewards-home"/></head>
+    <title>{props.title} | {props.name}</title><link rel="stylesheet" href="/layout.css?v=campaign-studio"/></head>
     <body class={props.path === '/' ? 'home' : undefined}><a href="#main" class="skip">Skip to content</a>
     {props.path === '/' ? <header class="site-header rewards-header"><div class="frame top">
       <a class="brand" href="/"><span aria-hidden="true" class="mark"/>{props.name} Rewards</a>
@@ -79,6 +79,21 @@ export function Hero({ accountOpen }: { accountOpen: boolean }) {
         </div>
         <p class="rewards-status"><span aria-hidden="true"/>Ad campaigns are coming soon.</p>
       </div>
+      <div class="campaign-art" aria-hidden="true"><div class="campaign-photo"/></div>
+    </section>
+    <section class="rewards-shortcuts" aria-label="Explore Nepocore">
+      <a href="/ads"><WorkflowIcon kind="play"/><div><strong>Watch ads</strong><span>Campaigns coming soon</span></div><span aria-hidden="true">→</span></a>
+      <a href="#wallet-guide"><WorkflowIcon kind="wallet"/><div><strong>Track rewards</strong><span>See how balances work</span></div><span aria-hidden="true">→</span></a>
+      <a href="/withdraw"><WorkflowIcon kind="check"/><div><strong>Withdraw</strong><span>Explore payout methods</span></div><span aria-hidden="true">→</span></a>
+    </section>
+    <section id="how-it-works" class="reward-guide">
+      <h2>From ad to wallet</h2>
+      <ol>
+        <li><div><h3>Choose a campaign</h3><p>Check which ads are available and what each one requires.</p></div><a href="/advertising-policy">Ad policy</a></li>
+        <li><div><h3>Complete the view</h3><p>The provider checks the view against the campaign rules.</p></div></li>
+        <li><div><h3>Track your rewards</h3><p>See credited rewards and withdrawal requests in your wallet.</p></div></li>
+      </ol>
+    </section>
       <section id="wallet-guide" class="wallet-guide" aria-labelledby="status-title">
         <div class="wallet-guide-header">
           <WorkflowIcon kind="wallet"/>
@@ -91,15 +106,6 @@ export function Hero({ accountOpen }: { accountOpen: boolean }) {
         </div>
         <a class="tile-link" href="/reward-policy">Read the reward policy <span aria-hidden="true">↗</span></a>
       </section>
-    </section>
-    <section id="how-it-works" class="reward-guide">
-      <h2>From ad to wallet</h2>
-      <ol>
-        <li><div><h3>Choose a campaign</h3><p>Check which ads are available and what each one requires.</p></div><a href="/advertising-policy">Ad policy</a></li>
-        <li><div><h3>Complete the view</h3><p>The provider checks the view against the campaign rules.</p></div></li>
-        <li><div><h3>Track your rewards</h3><p>See credited rewards and withdrawal requests in your wallet.</p></div></li>
-      </ol>
-    </section>
     <section id="faq" class="reward-guide"><h2>Questions</h2><div class="question-panel">
       <details><summary>Where can I earn rewards?</summary><p>Campaigns and withdrawal options vary by country.</p></details>
       <details><summary>When can I withdraw?</summary><p>You can request a withdrawal from your available balance when an eligible payout option is offered.</p></details>
