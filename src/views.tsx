@@ -61,35 +61,26 @@ export function Layout(props: { title: string; name: string; path: string; membe
 
 export function Hero() {
   return <>
-    <div class="landing-collage">
-      <section class="hero">
-        <div class="hero-copy"><p class="eyebrow">Nepocore Rewards</p><h1>Watch ads.<br/><em>Track your rewards.</em></h1>
-          <p class="lede">Opt in to eligible ads and earn a USD balance after a verified view.</p>
-          <div class="hero-actions"><a class="button" href="/signup">Create an account <span aria-hidden="true">↗</span></a></div>
-        </div>
-        <div class="hero-media"><img src="/rewards-player.webp" width="960" height="640" alt="" fetchpriority="high"/></div>
-      </section>
-      <div class="collage-side">
-        <article class="card collage-card">
-          <WorkflowIcon kind="wallet"/><h2>Your rewards wallet</h2><p>See what’s pending and what’s available to withdraw.</p>
-          <a class="tile-link" href="/reward-policy">Reward policy <span aria-hidden="true">↗</span></a>
-        </article>
-        <article class="card collage-card collage-verify">
-          <WorkflowIcon kind="check"/><h2>Verified views</h2><p>Ad providers confirm completed views before Nepocore credits rewards.</p>
-          <a class="tile-link" href="/advertising-policy">Advertising policy <span aria-hidden="true">↗</span></a>
-        </article>
+    <section class="reward-cover">
+      <div><h1>Rewards for<br/>verified views.</h1>
+        <p>Choose an eligible ad to watch. Once the provider confirms your view, you can track the reward in your wallet.</p>
+        <a class="text-link" href="#how-it-works">How rewards work <span aria-hidden="true">↓</span></a>
       </div>
-    </div>
-    <section id="how-it-works" class="workflow"><h2>How it works</h2><div class="grid workflow-grid">
-      <article class="card workflow-card"><WorkflowIcon kind="play"/><div><h3>Choose an ad</h3><p>Check for campaigns available in your country.</p></div></article>
-      <article class="card workflow-card"><WorkflowIcon kind="check"/><div><h3>Complete the view</h3><p>Follow the campaign’s viewing requirements.</p></div></article>
-      <article class="card workflow-card"><WorkflowIcon kind="wallet"/><div><h3>Review your wallet</h3><p>Track rewards and withdrawal requests in one place.</p></div></article>
-    </div></section>
-    <section class="card question-panel" aria-label="Common questions">
-      <details><summary>Where can I earn rewards?</summary><p>Campaigns and withdrawal options vary by country.</p></details>
-      <details><summary>When can I withdraw?</summary><p>Verified rewards may remain pending during provider review. You can request a withdrawal from your available balance when an eligible payout option is offered.</p></details>
+      <img src="/rewards-player.webp" width="960" height="640" alt="" fetchpriority="high"/>
     </section>
-    <section class="support-strip card"><div><h2>Need help with Nepocore?</h2><p>Find help with your account, rewards, or withdrawals.</p></div><a class="button small" href="/contact">Contact <span aria-hidden="true">↗</span></a></section>
+    <section id="how-it-works" class="reward-guide">
+      <h2>From ad to wallet</h2>
+      <ol>
+        <li><div><h3>Choose a campaign</h3><p>Availability depends on your country. Check the viewing requirements before you begin.</p></div><a href="/advertising-policy">Ad policy</a></li>
+        <li><div><h3>Complete the view</h3><p>The ad provider reviews your completed view before a reward can be credited.</p></div></li>
+        <li><div><h3>Track your rewards</h3><p>Your wallet separates pending rewards from the balance available to withdraw.</p></div><a href="/reward-policy">Reward policy</a></li>
+      </ol>
+    </section>
+    <section class="reward-guide"><h2>Questions</h2><div class="question-panel">
+      <details><summary>Where can I earn rewards?</summary><p>Campaigns and withdrawal options vary by country.</p></details>
+      <details><summary>When can I withdraw?</summary><p>You can request a withdrawal from your available balance when an eligible payout option is offered.</p></details>
+      <a class="text-link" href="/contact">Contact support <span aria-hidden="true">↗</span></a>
+    </div></section>
   </>;
 }
 
