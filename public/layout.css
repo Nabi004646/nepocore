@@ -511,3 +511,23 @@ tbody tr:hover { background: #202a30 }
   .rewards-header nav { order: 1; width: 100%; gap: 1.15rem; margin-top: .4rem }
   .rewards-header nav a { display: inline-flex; align-items: center; min-height: 2.5rem }
 }
+
+/* Forest surfaces on a near-black canvas. */
+:root, .home {
+  --bg: #030604;
+  --panel: #0a160f;
+  --panel-raised: #102a1b;
+  --line: #233b2b;
+  --green: #91df9d;
+}
+body, .home { background: var(--bg) }
+.site-header, .home .rewards-header, .portal-rail, .section-tabs { background: #071009; border-color: #213829 }
+.wallet-guide { background: linear-gradient(135deg, #104329, #082215 58%, #05140c); border-color: #275239 }
+.wallet-guide-rows { background: #06130b; border-color: #25442e }
+.wallet-guide details[open], .wallet-guide summary:hover { background: #102f1c }
+.wallet-guide-header .workflow-icon, .portal-rail a[aria-current], .section-tabs a[aria-current] { background: #143a22; color: #abeab5 }
+.rewards-actions .button, .button, button {
+  background: #175533; color: #eefaf0; border-color: #387d4c;
+  box-shadow: inset 0 1px rgb(177 244 187 / 12%), 0 3px 10px rgb(0 0 0 / 30%);
+}
+.rewards-actions .button:hover, .button:hover, button:hover { background: #216b40; color: white }
