@@ -1,7 +1,7 @@
 import { raw } from 'hono/html';
 import { campaignImagePath } from './campaign-image.ts';
 import type { Child } from 'hono/jsx';
-import { money } from './money.ts';
+import { points } from './money.ts';
 
 const memberLinks = [
   ['/dashboard', 'Overview', 'home'], ['/ads', 'Watch ads', 'play'],
@@ -23,7 +23,7 @@ export const policies = {
 } as const;
 
 export const searchTitle = 'Earn Money Watching Ads | Nepocore Rewards';
-export const searchDescription = 'Nepocore Rewards is free to join. Earn money by watching eligible ads once campaigns launch. Track verified rewards in USD and check payout availability by country.';
+export const searchDescription = 'Nepocore Rewards is free to join. Earn money by watching eligible ads once campaigns launch. Track verified rewards in points and check payout availability by country.';
 export const publicPaths = ['/', ...Object.keys(policies).map(path => '/' + path)];
 
 const authPaths = ['/login', '/signup', '/auth/confirm', '/admin/mfa', '/admin/mfa/enroll', '/admin/mfa/verify'];
@@ -89,7 +89,7 @@ export function Layout(props: { title: string; name: string; origin: string; pat
       <a class="header-login" href="/login">Log in</a>
     </div></header> : <header class="site-header"><div class="frame top"><a class="brand" href={props.member ? '/dashboard' : '/'}><span aria-hidden="true" class="mark"/>{props.name}</a>
       {props.member
-        ? <div class="header-links"><a class="balance" href="/wallet">{props.available === undefined ? 'Wallet' : money(props.available)}</a><a href="/profile">Profile</a></div>
+        ? <div class="header-links"><a class="balance" href="/wallet">{props.available === undefined ? 'Wallet' : points(props.available)}</a><a href="/profile">Profile</a></div>
         : <div class="header-links"><a class="header-login" href="/login" aria-current={props.path === '/login' ? 'page' : undefined}>Log in</a><a class="button small" href="/signup" aria-current={props.path === '/signup' ? 'page' : undefined}>Sign up</a></div>}
     </div></header>}
     <div class="frame site-workspace">
@@ -113,7 +113,7 @@ export function Hero({ accountOpen }: { accountOpen: boolean }) {
     <section class="rewards-intro" aria-labelledby="home-title">
       <div class="rewards-copy">
         <h1 id="home-title">Earn money by <em>watching ads.</em></h1>
-        <p>Join Nepocore Rewards for free. Once campaigns launch, you can earn USD rewards for verified views of eligible ads. Payout options vary by country.</p>
+        <p>Join Nepocore Rewards for free. Once campaigns launch, you can earn points for verified views of eligible ads. Payout options vary by country.</p>
         <div class="rewards-actions">
           {accountOpen && <a class="button" href="/signup">Create an account</a>}
           <a class={accountOpen ? 'text-link' : 'button'} href="#how-it-works">See how rewards work <span aria-hidden="true">↓</span></a>
@@ -151,6 +151,7 @@ export function Hero({ accountOpen }: { accountOpen: boolean }) {
       <details><summary>Is Nepocore free to join?</summary><p>Yes. Creating an account is free.</p></details>
       <details><summary>Can I earn money watching ads right now?</summary><p>Ad campaigns are coming soon. When a campaign is available in your country, you can check its requirements on Watch Ads. The provider must verify your view before Nepocore can credit a reward.</p></details>
       <details><summary>Where can I earn rewards?</summary><p>Campaigns and withdrawal options vary by country.</p></details>
+      <details><summary>What are Nepocore points worth?</summary><p>1,000 points equal $1 USD. Withdrawals depend on supported payout options and the minimum shown in your account.</p></details>
       <details><summary>When can I withdraw?</summary><p>You can request a withdrawal from your available balance when an eligible payout option is offered.</p></details>
       <a class="text-link" href="/contact">Contact support <span aria-hidden="true">↗</span></a>
     </div></section>
