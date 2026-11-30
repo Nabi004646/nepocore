@@ -36,13 +36,23 @@ export function Layout(props: { title: string; name: string; path: string; membe
     || (href === '/wallet' && ['/withdraw', '/transactions'].includes(props.path));
   return <html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
     <meta name="theme-color" content="#0b0d0b"/>
-    <title>{props.title} | {props.name}</title><link rel="stylesheet" href="/layout.css?v=field-green"/></head>
+    <title>{props.title} | {props.name}</title><link rel="stylesheet" href="/layout.css?v=geometric"/></head>
     <body class={props.path === '/' ? 'home' : undefined}><a href="#main" class="skip">Skip to content</a>
-    <header class="site-header"><div class="frame top"><a class="brand" href={props.member ? '/dashboard' : '/'}><span aria-hidden="true" class="mark"/>{props.name}</a>
+    {props.path === '/' ? <header class="frame geometric-header">
+      <a class="geometric-brand" href="/">Company Name</a>
+      <nav aria-label="Main navigation">
+        <a href="/" aria-current="page">Home</a>
+        <a href="#how-it-works">Services</a>
+        <a href="#about">About</a>
+        <a href="/contact">Contact</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <a class="geometric-button" href="/signup">Sign up</a>
+    </header> : <header class="site-header"><div class="frame top"><a class="brand" href={props.member ? '/dashboard' : '/'}><span aria-hidden="true" class="mark"/>{props.name}</a>
       {props.member
         ? <div class="header-links"><a class="balance" href="/wallet">{props.available === undefined ? 'Wallet' : money(props.available)}</a><a href="/profile">Profile</a></div>
         : <div class="header-links"><a class="header-login" href="/login" aria-current={props.path === '/login' ? 'page' : undefined}>Log in</a><a class="button small" href="/signup" aria-current={props.path === '/signup' ? 'page' : undefined}>Sign up</a></div>}
-    </div></header>
+    </div></header>}
     <div class="frame site-workspace">
       <nav aria-label={props.member ? 'Account' : 'Explore Nepocore'} class="portal-rail">
         {links.map(([href, text, icon]) => <a href={href} aria-current={active(href) ? 'page' : undefined} title={text}><WorkflowIcon kind={icon}/><span class="rail-label">{text}</span></a>)}
@@ -61,14 +71,21 @@ export function Layout(props: { title: string; name: string; path: string; membe
 
 export function Hero() {
   return <>
-    <section class="home-opening" aria-labelledby="home-title">
-      <div class="home-title"><h1 id="home-title">Watch an ad.<br/><em>Track the reward.</em></h1></div>
-      <div class="home-opening-copy">
-        <p>Nepocore credits eligible ad views after the provider confirms them. Campaigns and withdrawal options depend on your country.</p>
-        <div class="home-actions"><a class="button" href="#how-it-works">See how it works <span aria-hidden="true">↓</span></a><a href="/reward-policy">Reward policy</a></div>
+    <section class="geometric-hero" aria-labelledby="home-title">
+      <div class="geometric-art" aria-hidden="true">
+        <span class="hex recessed upper"/><span class="hex recessed center"/><span class="hex recessed lower"/>
+        <span class="hex stone giant-right"/><span class="hex stone giant-center"/><span class="hex stone bottom-left"/><span class="hex stone bottom-right"/>
+        <span class="hex stone small-top"/><span class="hex stone small-middle"/><span class="hex stone small-left"/><span class="hex stone small-right"/>
+        <span class="hex outline ring-top"/><span class="hex outline ring-right"/><span class="hex outline ring-middle"/><span class="hex outline ring-lower"/><span class="hex outline ring-left"/>
+        <span class="hex neon chip-edge"/><span class="hex neon chip-left"/><span class="hex neon chip-middle"/><span class="hex neon chip-right"/>
+      </div>
+      <div class="geometric-copy">
+        <h1 id="home-title">Abstract<br/><strong>Geometric</strong></h1>
+        <p>Lorem ipsum dolor sit amet, consectetur adipiscing rutrum metus at enim congue scelerisque sed suscipit metu non iaculis semper consectetur adipiscing elit.</p>
+        <a class="geometric-button" href="#how-it-works">Learn more</a>
       </div>
     </section>
-    <section class="home-status" aria-labelledby="status-title">
+    <section id="about" class="home-status" aria-labelledby="status-title">
       <h2 id="status-title">What your wallet shows</h2>
       <dl>
         <div><dt>Pending</dt><dd>A reward is still under review.</dd></div>
@@ -84,10 +101,10 @@ export function Hero() {
         <li><div><h3>Track your rewards</h3><p>See credited rewards and withdrawal requests in your wallet.</p></div></li>
       </ol>
     </section>
-    <section class="reward-guide"><h2>Questions</h2><div class="question-panel">
+    <section id="faq" class="reward-guide"><h2>Questions</h2><div class="question-panel">
       <details><summary>Where can I earn rewards?</summary><p>Campaigns and withdrawal options vary by country.</p></details>
       <details><summary>When can I withdraw?</summary><p>You can request a withdrawal from your available balance when an eligible payout option is offered.</p></details>
-      <a class="text-link" href="/contact">Contact support <span aria-hidden="true">↗</span></a>
+      <a class="text-link" href="/login">Log in</a><br/><a class="text-link" href="/contact">Contact support <span aria-hidden="true">↗</span></a>
     </div></section>
   </>;
 }
