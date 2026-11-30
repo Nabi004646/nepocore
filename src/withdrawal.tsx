@@ -1,4 +1,4 @@
-import { money, parseDestination } from './money.ts';
+import { money, parseDestination, points, pointsPerCent } from './money.ts';
 
 const providers = [
   { id: 'esewa', name: 'eSewa', domain: 'esewa.com.np' },
@@ -10,8 +10,8 @@ const limit = 256 * 1024;
 export function WithdrawalOptions({ balance, enabled = [], minimum }: {
   balance: number; enabled?: string[]; minimum?: number;
 }) {
-  return <><div class="payout-hero"><div><h1>Withdraw</h1><a class="tile-link" href="/transactions">View transaction history →</a></div><div class="payout-balance"><h2>Available balance</h2><strong>{money(balance)}</strong> <span>USD</span></div></div>
-    <p>Choose how to identify your payout destination. Upload a receiving QR or payment document (PNG or JPEG, up to 256 KB). Keep passwords, PINs and card security details out of uploads.</p>
+  return <><div class="payout-hero"><div><h1>Withdraw</h1><a class="tile-link" href="/transactions">View transaction history →</a></div><div class="payout-balance"><h2>Available balance</h2><strong>{points(balance)}</strong> <span>({money(balance)} USD)</span></div></div>
+    <p>1,000 points = $1 USD. Choose how to identify your payout destination. Upload a receiving QR or payment document (PNG or JPEG, up to 256 KB). Keep passwords, PINs and card security details out of uploads.</p>
     <div class="withdrawal-choices">{['qr', 'details'].map(mode => <section class="card withdrawal-choice"><h2>{mode === 'qr' ? 'Upload your QR' : 'Enter account details'}</h2>
       {providers.map(provider => {
         const ready = enabled.includes(provider.id) && minimum !== undefined && balance >= minimum;
@@ -24,8 +24,8 @@ export function WithdrawalOptions({ balance, enabled = [], minimum }: {
               <label>Account number or IBAN<input name="account" maxlength={34} required/></label>
             </> : <label>{provider.name} registered mobile number<input name="mobile" inputmode="numeric" pattern="9[0-9]{9}" maxlength={10} required/></label>)}
             <label>{mode === 'qr' ? 'Receiving QR image' : 'Supporting image (optional)'}<input type="file" name="attachment" accept="image/png,image/jpeg" required={mode === 'qr'}/></label>
-            <label>Amount in USD<input name="amount" type="number" min={minimum ? minimum/100 : .01} max={balance/100} step=".01" required/></label>
-            <button disabled={!ready}>Request withdrawal</button>{!ready && <p>{enabled.includes(provider.id) && minimum ? 'Minimum available balance: ' + money(minimum) : 'This payout method is awaiting activation.'}</p>}
+            <label>Amount in points<input name="amount_points" type="number" min={(minimum ?? 1) * pointsPerCent} max={balance * pointsPerCent} step={pointsPerCent} required/></label>
+            <button disabled={!ready}>Request withdrawal</button>{!ready && <p>{enabled.includes(provider.id) && minimum ? 'Minimum available balance: ' + points(minimum) : 'This payout method is awaiting activation.'}</p>}
           </form></details>;
       })}</section>)}</div></>;
 }
