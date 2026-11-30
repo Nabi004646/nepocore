@@ -287,3 +287,102 @@ tbody tr:nth-child(even) { background: #191e34 }
   .reward-guide li { grid-template-columns: 1.65rem 1fr }
   .reward-guide li a { grid-column: 2 }
 }
+
+/* Quiet water tones and light across shared account and public components. */
+:root {
+  --bg: #07131d;
+  --panel: #0e202d;
+  --panel-raised: #142d3a;
+  --line: #274554;
+  --text: #e7f5f4;
+  --muted: #a3bdc4;
+  --green: #64e4d0;
+  --green-bright: #9bf2e5;
+  --ink: #082321;
+  --aqua-shadow: rgb(44 203 193 / 14%);
+}
+body {
+  background:
+    radial-gradient(ellipse at 78% 2%, rgb(43 116 135 / 13%), transparent 29rem),
+    radial-gradient(ellipse at 4% 46%, rgb(23 86 108 / 11%), transparent 32rem),
+    var(--bg);
+}
+.site-header, .portal-rail, .account-nav {
+  background: rgb(9 26 37 / 94%);
+  border-color: #274756;
+  box-shadow: 0 9px 28px rgb(0 8 15 / 25%);
+  backdrop-filter: blur(14px);
+}
+.mark { background: linear-gradient(145deg, #94f4e7, #3cb9b1); border-color: #a4fff1 }
+.balance, .account-nav a:hover, .account-nav a[aria-current=page] { background: #133b42; color: #85f2df }
+.button, button {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(145deg, #8bf0df 0%, #58d5c5 62%, #44c0b9 100%);
+  color: #062521;
+  box-shadow: 0 4px 12px rgb(31 193 174 / 15%), inset 0 1px rgb(255 255 255 / 42%), inset 0 -2px rgb(0 76 75 / 13%);
+  transition: transform 180ms ease, box-shadow 200ms ease, background 200ms ease, filter 200ms ease;
+}
+.button::after, button::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -130% 65% -130% -50%;
+  background: linear-gradient(105deg, transparent 25%, rgb(255 255 255 / 48%) 48%, transparent 70%);
+  transform: translateX(-120%) rotate(10deg);
+  transition: transform 560ms cubic-bezier(.2,.7,.2,1);
+}
+.button:hover, button:hover {
+  color: #062521;
+  background: linear-gradient(145deg, #b1fff1, #72e8d6 65%, #56d3cb);
+  box-shadow: 0 7px 22px rgb(39 208 193 / 28%), inset 0 1px rgb(255 255 255 / 60%);
+  transform: translateY(-2px);
+  filter: saturate(1.06);
+}
+.button:hover::after, button:hover::after { transform: translateX(290%) rotate(10deg) }
+.button:active, button:active { transform: translateY(1px) scale(.985); box-shadow: 0 1px 5px var(--aqua-shadow) }
+a:focus-visible, button:focus-visible { outline-color: #83f3e1; outline-offset: 3px }
+.card, .hero, .auth-shell {
+  border-color: #294a58;
+  background-color: var(--panel);
+  box-shadow: inset 0 1px rgb(223 255 255 / 6%), 0 8px 24px rgb(0 8 15 / 21%);
+}
+.card { transition: border-color 220ms ease, box-shadow 220ms ease, transform 220ms ease }
+.notice { background: #12313c; border-color: #315565 }
+input, select, textarea { background: #091923; border-color: #345361; box-shadow: inset 0 2px 7px rgb(0 7 12 / 40%) }
+input:focus, select:focus, textarea:focus { border-color: #64e4d0; box-shadow: 0 0 0 3px rgb(100 228 208 / 12%), inset 0 2px 6px rgb(0 7 12 / 35%) }
+.workflow-icon, .empty-symbol { background: #11343b; border-color: #30635f; color: #73e9d7 }
+.stats .card { border-top-color: #3c8c86 }
+th { background: #152d3b }
+tbody tr:nth-child(even) { background: rgb(19 46 58 / 42%) }
+tbody tr:hover { background: #183d49 }
+.hero { background: linear-gradient(135deg, #102b38, #0d202c 62%, #102b36) }
+.hero-media { background: #0a202b }
+.site-footer { border-color: #274554 }
+.reward-cover img { box-shadow: 0 18px 48px rgb(0 8 15 / 40%), 0 0 0 1px rgb(123 231 222 / 9%) }
+.reward-guide li+li, .question-panel details+details { border-color: #294652 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .screen > * { animation: tide-in 650ms cubic-bezier(.2,.72,.25,1) both }
+  .screen > *:nth-child(2) { animation-delay: 70ms }
+  .screen > *:nth-child(3) { animation-delay: 130ms }
+  .button:hover, button:hover, .account-nav a:hover { transition-duration: 180ms }
+  .workflow-card:hover, .card:hover {
+    border-color: #3b7779;
+    box-shadow: 0 12px 28px rgb(0 8 15 / 30%), 0 0 18px rgb(70 205 195 / 7%), inset 0 1px rgb(223 255 255 / 8%);
+    transform: translateY(-2px);
+  }
+  .mark { animation: water-glint 5s ease-in-out infinite }
+  @keyframes tide-in {
+    from { opacity: 0; translate: 0 10px }
+    to { opacity: 1; translate: 0 0 }
+  }
+  @keyframes water-glint {
+    0%, 100% { box-shadow: 0 0 0 rgb(82 229 211 / 0%) }
+    50% { box-shadow: 0 0 13px rgb(82 229 211 / 23%) }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important }
+}
