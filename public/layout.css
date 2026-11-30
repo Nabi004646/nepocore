@@ -531,3 +531,9 @@ body, .home { background: var(--bg) }
   box-shadow: inset 0 1px rgb(177 244 187 / 12%), 0 3px 10px rgb(0 0 0 / 30%);
 }
 .rewards-actions .button:hover, .button:hover, button:hover { background: #216b40; color: white }
+details[name="withdraw-method"] { border-top: 1px solid var(--line); padding-block: .4rem }
+details[name="withdraw-method"] summary { display:flex; align-items:center; gap:.65rem; min-height:2.8rem; cursor:pointer; font-weight:650 }
+details[name="withdraw-method"] summary::after { content:'+'; margin-left:auto; color:var(--green) }
+details[name="withdraw-method"][open] summary::after { content:'−' }
+details[name="withdraw-method"] form { margin:.6rem 0 1rem }
+details[name="withdraw-method"] button:disabled { opacity:.55; cursor:not-allowed }
