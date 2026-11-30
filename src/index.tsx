@@ -46,7 +46,11 @@ app.use('*', async (c, next) => {
   await next();
 });
 
-app.get('/', c => page(c, 'Watch ads and track rewards', <Hero/>));
+function accountAccessConfigured(env: AppContext['env']) {
+  return Boolean(env.SUPABASE_URL && env.SUPABASE_PUBLISHABLE_KEY && env.SUPABASE_SECRET_KEY && env.TURNSTILE_SITE_KEY);
+}
+
+app.get('/', c => page(c, 'Watch ads and track rewards', <Hero accountOpen={accountAccessConfigured(c.env)}/>));
 for (const [path, [title, copy]] of Object.entries(policies)) {
   app.get('/' + path, c => page(c, title, <><h1>{title}</h1><div class="card"><p>{copy}</p>
     {path === 'contact' && (c.env.CONTACT_EMAIL ? <a href={'mailto:' + c.env.CONTACT_EMAIL}>{c.env.CONTACT_EMAIL}</a> : <p>Support contact will be listed before launch.</p>)}
@@ -55,7 +59,7 @@ for (const [path, [title, copy]] of Object.entries(policies)) {
 
 function authForm(c: AppContext, signup: boolean, message?: string) {
   const title = signup ? 'Create your account' : 'Log in';
-  const enabled = Boolean(c.env.SUPABASE_URL && c.env.SUPABASE_PUBLISHABLE_KEY && c.env.SUPABASE_SECRET_KEY && c.env.TURNSTILE_SITE_KEY);
+  const enabled = accountAccessConfigured(c.env);
   return page(c, title, <><h1>{title}</h1>
     {message && <p class="notice" role="status">{message}</p>}
     {enabled ? <form method="post" class="stack card" action={signup ? '/signup' : '/login'}>
