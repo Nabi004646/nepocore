@@ -1,3 +1,4 @@
+import { raw } from 'hono/html';
 import { campaignImagePath } from './campaign-image.ts';
 import type { Child } from 'hono/jsx';
 import { money } from './money.ts';
@@ -21,13 +22,23 @@ export const policies = {
   contact: ['Contact', 'For account, advertising or withdrawal questions, use the support address below. Never include passwords or verification codes.']
 } as const;
 
+export const searchTitle = 'Earn Money Watching Ads | Nepocore Rewards';
+export const searchDescription = 'Nepocore Rewards is free to join. Earn money by watching eligible ads once campaigns launch. Track verified rewards in USD and check payout availability by country.';
+export const publicPaths = ['/', ...Object.keys(policies).map(path => '/' + path)];
+
 const authPaths = ['/login', '/signup', '/auth/confirm', '/admin/mfa', '/admin/mfa/enroll', '/admin/mfa/verify'];
 
 function WorkflowIcon({ kind }: { kind: string }) {
   return <span aria-hidden="true" class={'workflow-icon icon-' + kind}><i/></span>;
 }
 
-export function Layout(props: { title: string; name: string; path: string; member?: boolean; available?: number; children: Child }) {
+export function Layout(props: { title: string; name: string; origin: string; path: string; member?: boolean; available?: number; children: Child }) {
+  const home = props.path === '/';
+  const indexable = publicPaths.includes(props.path);
+  const title = home ? searchTitle : props.title + ' | ' + props.name;
+  const description = home ? searchDescription : policies[props.path.slice(1) as keyof typeof policies]?.[1];
+  const canonical = props.origin + props.path;
+  const image = props.origin + campaignImagePath;
   const auth = authPaths.includes(props.path);
   const policy = Object.keys(policies).includes(props.path.slice(1));
   const layout = auth ? 'auth' : policy ? 'policy' : props.path === '/' ? 'home' : 'standard';
@@ -37,7 +48,36 @@ export function Layout(props: { title: string; name: string; path: string; membe
     || (href === '/wallet' && ['/withdraw', '/transactions'].includes(props.path));
   return <html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
     <meta name="theme-color" content="#0b0d0b"/>
-    <title>{props.title} | {props.name}</title><link rel="stylesheet" href="/layout.css?v=smooth-20261130"/></head>
+    <title>{title}</title>
+    {indexable ? <>
+      <link rel="canonical" href={canonical}/>
+      <meta name="description" content={description}/>
+      <meta property="og:type" content="website"/>
+      <meta property="og:site_name" content="Nepocore Rewards"/>
+      <meta property="og:title" content={title}/>
+      <meta property="og:description" content={description}/>
+      <meta property="og:url" content={canonical}/>
+      <meta property="og:image" content={image}/>
+      <meta property="og:image:width" content="960"/>
+      <meta property="og:image:height" content="640"/>
+      <meta property="og:image:alt" content="Green play symbol next to a wallet on a dark desk"/>
+      <meta name="twitter:card" content="summary_large_image"/>
+      <meta name="twitter:title" content={title}/>
+      <meta name="twitter:description" content={description}/>
+      <meta name="twitter:image" content={image}/>
+      <meta name="twitter:image:alt" content="Green play symbol next to a wallet on a dark desk"/>
+    </> : <meta name="robots" content="noindex, nofollow"/>}
+    {home && <script type="application/ld+json">{raw(JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: 'Nepocore Rewards',
+      alternateName: 'Nepocore',
+      url: props.origin + '/',
+      description: searchDescription,
+      inLanguage: 'en',
+      publisher: { '@type': 'Organization', name: 'Nepocore Rewards', url: props.origin + '/' }
+    }).replaceAll('<', '\\u003c'))}</script>}
+    <link rel="stylesheet" href="/layout.css?v=smooth-20261130"/></head>
     <body class={props.path === '/' ? 'home' : undefined}><a href="#main" class="skip">Skip to content</a>
     {props.path === '/' ? <header class="site-header rewards-header"><div class="frame top">
       <a class="brand" href="/"><span aria-hidden="true" class="mark"/>{props.name} Rewards</a>
@@ -72,8 +112,8 @@ export function Hero({ accountOpen }: { accountOpen: boolean }) {
   return <>
     <section class="rewards-intro" aria-labelledby="home-title">
       <div class="rewards-copy">
-        <h1 id="home-title">Earn rewards for <em>verified ad views.</em></h1>
-        <p>Watch eligible ads and follow each reward in your wallet. You can request a withdrawal once your funds are available and a payout option is offered in your country.</p>
+        <h1 id="home-title">Earn money by <em>watching ads.</em></h1>
+        <p>Join Nepocore Rewards for free. Once campaigns launch, you can earn USD rewards for verified views of eligible ads. Payout options vary by country.</p>
         <div class="rewards-actions">
           {accountOpen && <a class="button" href="/signup">Create an account</a>}
           <a class={accountOpen ? 'text-link' : 'button'} href="#how-it-works">See how rewards work <span aria-hidden="true">↓</span></a>
@@ -108,6 +148,8 @@ export function Hero({ accountOpen }: { accountOpen: boolean }) {
         <a class="tile-link" href="/reward-policy">Read the reward policy <span aria-hidden="true">↗</span></a>
       </section>
     <section id="faq" class="reward-guide"><h2>Questions</h2><div class="question-panel">
+      <details><summary>Is Nepocore free to join?</summary><p>Yes. Creating an account is free.</p></details>
+      <details><summary>Can I earn money watching ads right now?</summary><p>Ad campaigns are coming soon. When a campaign is available in your country, you can check its requirements on Watch Ads. The provider must verify your view before Nepocore can credit a reward.</p></details>
       <details><summary>Where can I earn rewards?</summary><p>Campaigns and withdrawal options vary by country.</p></details>
       <details><summary>When can I withdraw?</summary><p>You can request a withdrawal from your available balance when an eligible payout option is offered.</p></details>
       <a class="text-link" href="/contact">Contact support <span aria-hidden="true">↗</span></a>
