@@ -15,10 +15,10 @@ export function isUuid(value: string) {
 
 export function parseDestination(method: string, input: FormData) {
   const get = (key: string) => String(input.get(key) ?? '').trim();
-  if (method === 'esewa') {
+  if (method === 'esewa' || method === 'khalti') {
     const mobile = get('mobile');
     return /^9\d{9}$/.test(mobile)
-      ? { fields: { mobile }, mask: 'eSewa •••• ' + mobile.slice(-4) }
+      ? { fields: { mobile }, mask: (method === 'esewa' ? 'eSewa' : 'Khalti') + ' •••• ' + mobile.slice(-4) }
       : null;
   }
   if (method !== 'bank') return null;
