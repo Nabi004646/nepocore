@@ -30,7 +30,7 @@ export function Layout(props: { title: string; name: string; path: string; membe
     || (href === '/wallet' && ['/withdraw', '/transactions'].includes(props.path));
   return <html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
     <meta name="theme-color" content="#10151d"/>
-    <title>{props.title} | {props.name}</title><link rel="stylesheet" href="/styles.css?v=2"/></head>
+    <title>{props.title} | {props.name}</title><link rel="stylesheet" href="/rewards.css"/></head>
     <body class={props.member ? 'member' : undefined}><a href="#main" class="skip">Skip to content</a>
     <header class="site-header"><div class="frame top"><a class="brand" href={props.member ? '/dashboard' : '/'}><span aria-hidden="true" class="mark"/>{props.name}</a>
       {props.member
