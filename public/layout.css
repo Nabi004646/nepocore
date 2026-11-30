@@ -262,3 +262,28 @@ tbody tr:nth-child(even) { background: #191e34 }
 @media (max-width: 37rem) {
   .workflow-card { grid-template-columns: auto 1fr; align-items: center }
 }
+
+/* The public guide reads as a spread, with one image and a ruled index. */
+.reward-cover { display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: clamp(1.5rem,4vw,4rem); padding-block: clamp(2rem,5vw,5rem); border-bottom: 1px solid var(--line) }
+.reward-cover h1 { color: #f5f1e8; font: normal clamp(3rem,6vw,6rem)/.99 Georgia,serif; letter-spacing: -.055em }
+.reward-cover p { max-width: 40ch; line-height: 1.65 }
+.reward-cover img { width: 100%; border-radius: .35rem }
+.reward-guide { display: grid; grid-template-columns: minmax(9rem,1fr) minmax(0,2fr); gap: 2rem; padding-block: 2rem; border-bottom: 1px solid var(--line); scroll-margin-top: 5rem }
+.reward-guide h2 { font: normal clamp(1.55rem,3vw,2.4rem)/1.1 Georgia,serif; letter-spacing: -.035em; color: #f5f1e8 }
+.reward-guide ol { margin: 0; padding: 0; list-style: none; counter-reset: step }
+.reward-guide li { counter-increment: step; display: grid; grid-template-columns: 2rem 1fr auto; align-items: baseline; gap: .6rem; padding-block: 1rem }
+.reward-guide li:first-child { padding-top: 0 }
+.reward-guide li+li { border-top: 1px solid var(--line) }
+.reward-guide li::before { content: counter(step,decimal-leading-zero); font: .8rem monospace; color: var(--muted) }
+.reward-guide li p { margin: 0; max-width: 48ch }
+.reward-guide li a { color: var(--green); font-size: .88rem; text-decoration: underline; text-underline-offset: .2rem }
+.reward-guide .question-panel { margin: 0; padding: 0 }
+.reward-guide .text-link { margin-top: .5rem }
+.card, .auth-shell { border-radius: .55rem; box-shadow: inset 0 1px rgb(198 211 255 / 5%) }
+@media(max-width:46rem) {
+  .reward-cover,.reward-guide { grid-template-columns: 1fr; gap: 1.2rem }
+  .reward-cover img { max-height: 15rem; object-fit: contain; background: #101b2a }
+  .reward-guide h2 { margin: 0 }
+  .reward-guide li { grid-template-columns: 1.65rem 1fr }
+  .reward-guide li a { grid-column: 2 }
+}
