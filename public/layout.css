@@ -5,9 +5,9 @@
   --panel-raised: #1d2837;
   --line: #2d3b4c;
   --text: #f2f6f7;
-  --muted: #acb8c6;
+  --muted: #b3bad1;
   --green: #79f4b3;
-  --green-bright: #adffcf;
+  --green-bright: #87ffcb;
   --ink: #10291e;
   --radius: 1rem;
   font: 16px/1.55 'Geist', system-ui, sans-serif;
@@ -97,11 +97,11 @@ p { color: var(--muted) }
 .auth-art img { width: 100%; height: 100%; object-fit: cover }
 .auth-content { min-width: 0; padding: clamp(1rem, 4vw, 2.4rem) }
 .auth-content h1 { font-size: clamp(2rem, 4.5vw, 3.35rem) }
-.auth-content .card { background: #121925 }
+.auth-content .card { background: #090b18 }
 form.stack { display: grid; gap: .8rem; max-width: 34rem }
 form.stack.card + form.stack.card { margin-top: 1rem }
 label { display: grid; gap: .33rem; color: var(--text); font-weight: 580; font-size: .94rem }
-input, select, textarea { width: 100%; min-width: 0; background: #101722; border: 1px solid #4a5c71; border-radius: .5rem; color: var(--text); padding: .62rem .7rem; font: inherit; font-size: 1rem }
+input, select, textarea { width: 100%; min-width: 0; background: #0c1022; border: 1px solid #414966; border-radius: .5rem; color: var(--text); padding: .62rem .7rem; font: inherit; font-size: 1rem }
 input::placeholder { color: var(--muted) }
 form.stack button { justify-self: start }
 .notice { background: #203044; border: 1px solid #3b516e; padding: .75rem .85rem; border-radius: .55rem; color: var(--text) }
@@ -149,14 +149,14 @@ tbody tr:last-child td { border-bottom: 0 }
 }
 
 /* The dashboard shell keeps primary navigation separate from account pages. */
-:root { --bg: #121925; --panel: #192334; --panel-raised: #213049; --line: #33425b; --green: #75efac }
-.site-header { background: #161f2d }
+:root { --bg: #090b18; --panel: #151a30; --panel-raised: #242c49; --line: #303650; --green: #19f59b }
+.site-header { background: #101326 }
 .top { min-height: 3.85rem }
 .site-workspace { display: grid; flex: 1; grid-template-columns: 4.6rem minmax(0, 1fr); gap: clamp(.9rem, 2.3vw, 2rem) }
 .site-workspace .screen { padding-block: clamp(1rem, 2.6vw, 2rem) }
-.portal-rail { position: sticky; top: 4.9rem; display: grid; align-self: start; gap: .34rem; margin-top: clamp(1rem, 2.6vw, 2rem); padding: .35rem; background: #161f2e; border: 1px solid var(--line); border-radius: .9rem }
+.portal-rail { position: sticky; top: 4.9rem; display: grid; align-self: start; gap: .34rem; margin-top: clamp(1rem, 2.6vw, 2rem); padding: .35rem; background: #12162b; border: 1px solid var(--line); border-radius: .9rem }
 .portal-rail a { display: grid; justify-items: center; gap: .26rem; padding: .46rem .12rem; color: var(--muted); border-radius: .57rem; text-align: center }
-.portal-rail a:hover, .portal-rail a[aria-current] { background: #22354a; color: var(--text) }
+.portal-rail a:hover, .portal-rail a[aria-current] { background: #272e4b; color: var(--text) }
 .portal-rail a[aria-current] { box-shadow: inset .15rem 0 var(--green) }
 .portal-rail .workflow-icon { margin: 0; width: 1.8rem; background: transparent; border-color: transparent; color: inherit }
 .portal-rail a[aria-current] .workflow-icon { color: var(--green) }
@@ -167,11 +167,11 @@ tbody tr:last-child td { border-bottom: 0 }
 .icon-profile i::after { content: ''; position: absolute; inset: 21% auto auto 37%; width: .18rem; height: .18rem; border-radius: 50%; background: currentColor; box-shadow: 0 .23rem 0 .04rem currentColor }
 .icon-help i { width: .96rem; height: .73rem; border-radius: .25rem }
 .icon-help i::after { content: ''; position: absolute; bottom: -.19rem; left: .17rem; width: .25rem; height: .25rem; border-left: 1.5px solid; transform: skewY(-35deg); background: var(--panel) }
-.section-tabs { display: flex; flex-wrap: wrap; gap: .38rem; margin-bottom: 1.15rem; padding: .35rem; border: 1px solid var(--line); border-radius: .65rem; background: #151f2e; width: fit-content }
+.section-tabs { display: flex; flex-wrap: wrap; gap: .38rem; margin-bottom: 1.15rem; padding: .35rem; border: 1px solid var(--line); border-radius: .65rem; background: #101426; width: fit-content }
 .section-tabs a { min-height: 2.45rem; padding: .53rem .75rem; color: var(--muted); border-radius: .43rem; font-size: .87rem; font-weight: 650 }
-.section-tabs a[aria-current], .section-tabs a:hover { background: #243b49; color: var(--green) }
+.section-tabs a[aria-current], .section-tabs a:hover { background: #26354a; color: var(--green) }
 .landing-collage { display: grid; gap: .8rem; grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr) }
-.landing-collage .hero { grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr); background: #182638; border-radius: 1.1rem; gap: 0 }
+.landing-collage .hero { grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr); background: #191e39; border-radius: 1.1rem; gap: 0 }
 .landing-collage .hero-copy { padding: clamp(1rem, 2.6vw, 2.5rem); z-index: 1 }
 .landing-collage .eyebrow { margin-bottom: .8rem }
 .landing-collage h1 { font-size: clamp(2rem, 3.55vw, 3.8rem) }
@@ -179,8 +179,8 @@ tbody tr:last-child td { border-bottom: 0 }
 .landing-collage .hero-media { border: 0; max-height: none; background: #0e1825 }
 .landing-collage .hero-media img { object-fit: cover; object-position: 50% 52% }
 .collage-side { display: grid; gap: .8rem; grid-template-rows: repeat(2, 1fr) }
-.collage-card { display: grid; grid-template-columns: auto 1fr; align-content: center; column-gap: .7rem; background: #202c42 }
-.collage-verify { background: #1a3133; border-color: #36504e }
+.collage-card { display: grid; grid-template-columns: auto 1fr; align-content: center; column-gap: .7rem; background: #232945 }
+.collage-verify { background: #132c31; border-color: #36504e }
 .collage-card .workflow-icon { grid-row: span 3; margin: 0 }
 .collage-card h2 { margin: 0 0 .32rem; font-size: 1.05rem }
 .collage-card p { font-size: .87rem; margin: 0 0 .4rem }
@@ -198,7 +198,7 @@ tbody tr:last-child td { border-bottom: 0 }
 .question-panel details[open] summary { color: var(--green) }
 .question-panel details p { margin: 0 0 .9rem 1.1rem; font-size: .9rem }
 .support-strip, .section-heading, .account-actions { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: space-between; align-items: center }
-.support-strip { margin-top: .85rem; background: #203042 }
+.support-strip { margin-top: .85rem; background: #1d2340 }
 .support-strip h2 { font-size: 1.13rem; margin-bottom: .26rem }
 .support-strip p { font-size: .89rem }
 .section-heading { margin-bottom: .8rem }
@@ -235,4 +235,30 @@ tbody tr:last-child td { border-bottom: 0 }
   .collage-side, .profile-collage, .payout-grid { grid-template-columns: minmax(0, 1fr) }
   .section-tabs { width: 100% }
   .section-tabs a { flex: 1 1 auto; padding-inline: .45rem; text-align: center }
+}
+
+/* Light catches the upper edge of panels; inputs sit below that surface. */
+.card, .hero, .auth-shell {
+  box-shadow: inset 0 1px rgb(198 211 255 / 8%), 0 5px 14px rgb(2 3 13 / 36%);
+}
+.site-header, .portal-rail { box-shadow: 0 4px 18px rgb(1 2 12 / 48%) }
+input, select, textarea { box-shadow: inset 0 2px 5px rgb(1 2 12 / 52%) }
+th { background: #232942 }
+tbody tr:nth-child(even) { background: #191e34 }
+.collage-card { position: relative; isolation: isolate; overflow: hidden; padding-right: 4rem }
+.collage-card::after {
+  content: ''; position: absolute; z-index: -1; right: -1rem; bottom: -.6rem;
+  width: 4.2rem; height: 3rem; border: .36rem solid #49557a; border-radius: .7rem;
+  box-shadow: -.42rem .44rem #303958; transform: rotate(-18deg);
+}
+.collage-verify::after {
+  width: 3.5rem; height: 3.5rem; border-radius: 50%; border-color: #285452;
+  box-shadow: inset 0 0 0 .32rem #132c31, inset 0 0 0 .44rem #37665e;
+}
+.workflow-card { align-content: start; grid-template-columns: 1fr; gap: .8rem }
+.workflow-card:nth-child(2) .workflow-icon { color: #c8baff; background: #302944; border-color: #574870 }
+.workflow-card:nth-child(3) .workflow-icon { color: #accfff; background: #222f49; border-color: #405778 }
+.question-panel summary::marker { color: var(--green) }
+@media (max-width: 37rem) {
+  .workflow-card { grid-template-columns: auto 1fr; align-items: center }
 }
