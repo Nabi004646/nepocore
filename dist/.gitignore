@@ -1,6 +1,0 @@
-.sites-output/
-node_modules/
-*.tar.gz
-*.tgz
-
-__qa*.html
