@@ -1,3 +1,4 @@
+import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import { campaignImageBase64, campaignImagePath } from './campaign-image.ts';
 import { WithdrawalOptions, payoutDestination } from './withdrawal.tsx';
 import { Hono } from 'hono';
@@ -68,6 +69,79 @@ function googleConfigured(c: AppContext) {
   return Boolean(c.env.SUPABASE_URL && c.env.SUPABASE_PUBLISHABLE_KEY);
 }
 
+const googleClientId = '305943268991-dq106qqnqdl0mbkqpakb8bir0g6kd80p.apps.googleusercontent.com';
+const googleTokenPath = '/auth/google/token';
+const googleNonceCookie = '__Host-nepocore-google-nonce';
+const nonceCookieOptions = { path: '/', httpOnly: true, secure: true, sameSite: 'Lax' } as const;
+
+async function googleButton(c: AppContext) {
+  const nonce = crypto.randomUUID();
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(nonce));
+  const hashedNonce = Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, '0')).join('');
+  setCookie(c, googleNonceCookie, nonce, { ...nonceCookieOptions, maxAge: 600 });
+  c.header('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+  const policy = c.res.headers.get('Content-Security-Policy') ?? '';
+  c.header('Content-Security-Policy', policy
+    .replace('script-src ', "script-src 'self' https://accounts.google.com/gsi/client ")
+    .replace('frame-src ', 'frame-src https://accounts.google.com/gsi/ ')
+    .replace("style-src 'self'", "style-src 'self' https://accounts.google.com/gsi/style")
+    .replace("default-src 'self';", "default-src 'self'; connect-src 'self' https://accounts.google.com/gsi/;"));
+  return <><div id="nepocore-google-button" data-client-id={googleClientId} data-nonce={hashedNonce}></div>
+    <script src="https://accounts.google.com/gsi/client" defer></script>
+    <script src="/auth/google-button.js" defer></script></>;
+}
+
+app.get('/auth/google-button.js', c => c.body(`
+  const button = document.getElementById('nepocore-google-button');
+  if (button && window.google?.accounts?.id) {
+    const googleAuth = window.google.accounts.id;
+    googleAuth.initialize({
+      client_id: button.dataset.clientId,
+      nonce: button.dataset.nonce,
+      callback(response) {
+        if (!response.credential) return;
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = '/auth/google/token';
+        const token = document.createElement('input');
+        token.type = 'hidden';
+        token.name = 'credential';
+        token.value = response.credential;
+        form.append(token);
+        document.body.append(form);
+        form.submit();
+      }
+    });
+    googleAuth.renderButton(button, { theme: 'outline', size: 'large', text: 'continue_with' });
+  }
+`, 200, { 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'public, max-age=3600' }));
+
+app.post(googleTokenPath, async c => {
+  c.header('Referrer-Policy', 'no-referrer');
+  const client = auth(c);
+  const nonce = getCookie(c, googleNonceCookie);
+  const credential = field(await c.req.formData(), 'credential');
+  if (!client || !nonce || !isUuid(nonce) || !/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(credential)) {
+    return authForm(c, false, 'Google sign-in expired or could not start. Please try again.');
+  }
+  deleteCookie(c, googleNonceCookie, nonceCookieOptions);
+  const { data, error } = await client.auth.signInWithIdToken({ provider: 'google', token: credential, nonce });
+  if (error || !data.user?.email_confirmed_at) {
+    if (!error) await client.auth.signOut({ scope: 'local' });
+    return authForm(c, false, 'Google sign-in could not be verified. Please try again.');
+  }
+  return completeGoogleSignIn(c, data.user.id);
+});
+
+async function completeGoogleSignIn(c: AppContext, userId: string) {
+  if (!c.env.SUPABASE_SECRET_KEY) return c.redirect('/dashboard', 303);
+  const db = database(c.env);
+  for (const table of ['nepocore_profiles', 'nepocore_wallet_accounts']) {
+    optionalData(await db.from(table).upsert({ user_id: userId }, { onConflict: 'user_id', ignoreDuplicates: true }));
+  }
+  return c.redirect('/dashboard', 303);
+}
+
 app.get('/auth/google', async c => {
   const client = auth(c);
   if (!client || !googleConfigured(c)) return authForm(c, false, 'Google sign-in is currently unavailable.');
@@ -94,13 +168,7 @@ app.get('/auth/google/callback', async c => {
     await client.auth.signOut({ scope: 'local' });
     return authForm(c, false, 'Google sign-in could not be verified.');
   }
-  if (c.env.SUPABASE_SECRET_KEY) {
-    const db = database(c.env);
-    for (const table of ['nepocore_profiles', 'nepocore_wallet_accounts']) {
-      optionalData(await db.from(table).upsert({ user_id: data.user.id }, { onConflict: 'user_id', ignoreDuplicates: true }));
-    }
-  }
-  return c.redirect('/dashboard', 303);
+  return completeGoogleSignIn(c, data.user.id);
 });
 
 async function authForm(c: AppContext, signup: boolean, message?: string) {
@@ -117,7 +185,10 @@ async function authForm(c: AppContext, signup: boolean, message?: string) {
   }
   return page(c, title, <><h1>{title}</h1>
     {message && <p class="notice" role="status">{message}</p>}
-    <p>{googleReady ? <a class="button" href="/auth/google">Continue with Google</a> : <button disabled>Google sign-in unavailable</button>}</p>
+    {googleReady ? <>
+      {await googleButton(c)}
+      <p><a class="text-link" href="/auth/google">Open Google sign-in in a new page</a></p>
+    </> : <p><button disabled>Google sign-in unavailable</button></p>}
     {enabled ? <form method="post" class="stack card" action={signup ? '/signup' : '/login'}>
       <label>Email<input type="email" name="email" required maxlength={254} autocomplete="email"/></label>
       <label>Password<input type="password" name="password" required minlength={signup ? 12 : undefined} maxlength={72} autocomplete={signup ? 'new-password' : 'current-password'}/></label>
