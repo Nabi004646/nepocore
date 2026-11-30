@@ -1,3 +1,4 @@
+import { WithdrawalOptions, payoutDestination } from './withdrawal.tsx';
 import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import type { Child } from 'hono/jsx';
@@ -5,7 +6,7 @@ import { handleWebhook, adscend } from './ads.ts';
 import { auth, database, getMember, hasAdminAccess, optionalData, requireData } from './backend.ts';
 import type { AppContext, AppEnv } from './backend.ts';
 import { seal, unseal } from './crypto.ts';
-import { isUuid, money, parseCents, parseDestination } from './money.ts';
+import { isUuid, money, parseCents } from './money.ts';
 import { Empty, Hero, Layout, policies, Records, Stats } from './views.tsx';
 
 const app = new Hono<AppEnv>();
@@ -29,14 +30,14 @@ app.use('*', async (c, next) => {
   c.header('Referrer-Policy', 'strict-origin-when-cross-origin');
   c.header('X-Frame-Options', 'DENY');
   c.header('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
-  c.header('Content-Security-Policy', "default-src 'self'; script-src https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
+  c.header('Content-Security-Policy', "default-src 'self'; script-src https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self'; img-src 'self' data: https://www.google.com https://t0.gstatic.com https://t1.gstatic.com https://t2.gstatic.com https://t3.gstatic.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
   if (c.req.method === 'POST' && !c.req.path.startsWith('/webhooks/')) {
     if (c.req.header('origin') !== new URL(c.req.url).origin) return c.text('Invalid origin', 403);
   }
   await next();
 });
 
-app.use('*', bodyLimit({ maxSize: 16384 }));
+app.use('*', (c, next) => bodyLimit({ maxSize: c.req.path === '/withdraw' ? 280000 : 16384 })(c, next));
 app.use('*', async (c, next) => {
   if (c.req.method === 'POST' || c.req.path === '/auth/confirm') {
     const limiter = c.req.path.startsWith('/webhooks/') ? c.env.WEBHOOK_LIMIT : c.env.AUTH_LIMIT;
@@ -81,6 +82,12 @@ app.get('/auth/google/callback', async c => {
   if (error || !data.user?.email_confirmed_at || data.user.app_metadata.provider !== 'google' && !data.user.identities?.some(identity => identity.provider === 'google')) {
     await client.auth.signOut({ scope: 'local' });
     return authForm(c, false, 'Google sign-in could not be verified.');
+  }
+  if (c.env.SUPABASE_SECRET_KEY) {
+    const db = database(c.env);
+    for (const table of ['nepocore_profiles', 'nepocore_wallet_accounts']) {
+      optionalData(await db.from(table).upsert({ user_id: data.user.id }, { onConflict: 'user_id', ignoreDuplicates: true }));
+    }
   }
   return c.redirect('/dashboard', 303);
 });
@@ -176,7 +183,17 @@ function memberRoute(handler: (c: AppContext, m: Member) => Response | Promise<R
       if (path === '/dashboard') return page(c, 'Dashboard', <><h1>Dashboard</h1><p>Welcome{profile?.display_name ? ' back, ' + profile.display_name : ''}. Open Watch ads to check campaign availability.</p><div class="page-actions"><a class="button" href="/ads">Watch ads</a><a href="/wallet">View wallet</a></div></>, true);
       if (path === '/ads') return page(c, 'Watch ads', <><h1>Watch ads</h1><Empty title="Ads will come" detail="Check back here for campaigns available in your country."/></>, true);
       if (path === '/profile') return page(c, 'Profile', <><h1>Profile</h1><p>{user.email}</p><form method="post" action="/logout"><button>Sign out</button></form></>, true);
-      if (path === '/withdraw') return page(c, 'Withdraw', <><h1>Withdraw</h1><Empty title="Withdrawals unavailable" detail="Payout options will appear here when available."/></>, true);
+      if (path === '/withdraw') {
+        let total = 0;
+        let last = 0;
+        for (;;) {
+          const rows = requireData(await session.from('nepocore_ledger_entries').select('id,cents').eq('user_id', user.id).eq('bucket','available').gt('id',last).order('id').limit(500));
+          for (const row of rows) total += row.cents;
+          if (rows.length < 500) break;
+          last = rows[rows.length-1].id;
+        }
+        return page(c,'Withdraw',<WithdrawalOptions balance={total}/>,true,total);
+      }
       if (path === '/wallet' || path === '/transactions') {
         const rows = requireData(await session.from('nepocore_ledger_entries').select('created_at,kind,bucket,cents').eq('user_id', user.id).order('id', {ascending:false}).limit(50));
         const title = path === '/wallet' ? 'Wallet' : 'Transactions';
@@ -264,7 +281,7 @@ app.post('/profile', memberRoute(async (c, m) => {
 
 app.get('/withdraw', memberRoute(async (c, m) => {
   if (!c.env.SUPABASE_SECRET_KEY || !c.env.DESTINATION_KEY) {
-    return page(c, 'Withdraw', <><h1>Withdraw</h1><Empty title="Withdrawals unavailable" detail="Payout options will appear here when available."/></>, true);
+    return page(c,'Withdraw',<WithdrawalOptions balance={(await wallet(m)).available}/>,true);
   }
   const [balance, settings, methods] = await Promise.all([wallet(m),
     m.db.from('nepocore_settings').select('withdrawals_enabled,minimum_cents,maintenance,countries').single(),
@@ -273,25 +290,14 @@ app.get('/withdraw', memberRoute(async (c, m) => {
   const options = requireData(methods);
   const enabled = c.env.DESTINATION_KEY && config.withdrawals_enabled && config.minimum_cents && !config.maintenance
     && config.countries.includes(m.profile.country) && options.length;
-  return page(c, 'Withdraw', <><div class="section-heading"><h1>Withdraw</h1><span class="balance">Available {money(balance.available)}</span></div>
-    {enabled ? <div class="payout-grid">{options.map(({method}) => <form class="card stack" method="post" action="/withdraw">
-      <h2>{method === 'esewa' ? 'eSewa' : 'Bank transfer'}</h2><input type="hidden" name="method" value={method}/>
-      <input type="hidden" name="key" value={crypto.randomUUID()}/>
-      <label>Amount in USD · minimum {money(config.minimum_cents)}<input name="amount" inputmode="decimal" required maxlength={11}/></label>
-      {method === 'esewa' ? <label>eSewa mobile number<input name="mobile" inputmode="numeric" required maxlength={10}/></label> : <>
-        <label>Beneficiary name<input name="beneficiary" required maxlength={80}/></label>
-        <label>Bank name<input name="bank" required maxlength={80}/></label>
-        <label>Bank account or IBAN<input name="account" required maxlength={42}/></label>
-        <label>Routing details, if required<input name="routing" maxlength={40}/></label></>}
-      <button>Request withdrawal</button>
-    </form>)}</div> : <Empty title="Withdrawals unavailable" detail="Payout options will appear once they are supported in your country."/>}</>, true, balance.available);
+  return page(c,'Withdraw',<WithdrawalOptions balance={balance.available} minimum={config.minimum_cents ?? undefined} enabled={enabled ? options.map(row=>row.method) : []}/>,true,balance.available);
 }));
 app.post('/withdraw', memberRoute(async (c, m) => {
   const form = await c.req.formData();
   const method = field(form, 'method');
   const amount = parseCents(field(form, 'amount'));
   const key = field(form, 'key');
-  const destination = parseDestination(method, form);
+  const destination = await payoutDestination(method, form);
   if (!c.env.DESTINATION_KEY || !m.profile.country) return c.text('Withdrawals unavailable.', 503);
   if (!amount || !isUuid(key) || !destination) return c.text('Check withdrawal details.', 400);
   const { error } = await m.db.rpc('nepocore_request_withdrawal', {
@@ -427,7 +433,7 @@ app.get('/admin/withdrawals', adminRoute(async (c, m) => {
         <label>Private note<input name="note" maxlength={500}/></label>
         {row.status === 'approved' && <label>External payment reference<input name="reference" maxlength={100}/></label>}
         <button name="status" value={row.status === 'pending' ? 'approved' : 'paid'}>{row.status === 'pending' ? 'Approve' : 'Record payment'}</button>
-        <button name="status" value="rejected">Reject</button>
+        <button name="status" value="rejected">Reject and delete payout details</button>
       </form></div> : 'Closed'
   ])}/>);
 }));
@@ -449,7 +455,7 @@ app.post('/admin/withdrawals/destination', adminRoute(async (c, m) => {
   const row = optionalData(await m.db.rpc('nepocore_reveal_destination', { p_actor: m.user.id, p_id: id }));
   if (!row?.cipher) return c.text('Destination unavailable.', 404);
   const details = await unseal(c.env.DESTINATION_KEY, row.user_id + ':' + row.request_key, row.cipher);
-  return adminPage(c, 'Payout details', <><p>Withdrawal {id}</p><dl class="card details">{Object.entries(details).map(([key, value]) => <><dt>{key}</dt><dd>{value}</dd></>)}</dl><a href="/admin/withdrawals">Back to withdrawals</a></>);
+  return adminPage(c, 'Payout details', <><p>Withdrawal {id}</p><dl class="card details">{Object.entries(details).map(([key, value]) => <><dt>{key}</dt><dd>{key === 'image' && /^data:image\/(png|jpeg);base64,/.test(value) ? <img src={value} alt="Submitted payout image" width="350"/> : value}</dd></>)}</dl><a href="/admin/withdrawals">Back to withdrawals</a></>);
 }));
 app.get('/admin/ledger', adminRoute(async (c, m) => {
   const user = (c.req.query('user') ?? '').trim();
