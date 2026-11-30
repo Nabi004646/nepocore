@@ -1,3 +1,4 @@
+import { campaignImagePath } from './campaign-image.ts';
 import type { Child } from 'hono/jsx';
 import { money } from './money.ts';
 
@@ -36,7 +37,7 @@ export function Layout(props: { title: string; name: string; path: string; membe
     || (href === '/wallet' && ['/withdraw', '/transactions'].includes(props.path));
   return <html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
     <meta name="theme-color" content="#0b0d0b"/>
-    <title>{props.title} | {props.name}</title><link rel="stylesheet" href="/layout.css?v=campaign-studio"/></head>
+    <title>{props.title} | {props.name}</title><link rel="stylesheet" href="/layout.css?v=smooth-20261130"/></head>
     <body class={props.path === '/' ? 'home' : undefined}><a href="#main" class="skip">Skip to content</a>
     {props.path === '/' ? <header class="site-header rewards-header"><div class="frame top">
       <a class="brand" href="/"><span aria-hidden="true" class="mark"/>{props.name} Rewards</a>
@@ -57,7 +58,7 @@ export function Layout(props: { title: string; name: string; path: string; membe
       </nav>
       <main id="main" class={'screen screen-' + layout}>
         {showAccountTabs && <nav class="section-tabs" aria-label="Account pages">{accountTabs.map(([href, text]) => <a href={href} aria-current={href === props.path ? 'page' : undefined}>{text}</a>)}</nav>}
-        {auth ? <div class="auth-shell"><aside class="auth-art" aria-hidden="true"><img src="/rewards-player.webp" width="960" height="640" alt=""/></aside><div class="auth-content">{props.children}</div></div> : props.children}
+        {auth ? <div class="auth-shell"><aside class="auth-art" aria-hidden="true"><img src="/rewards-player.webp" width="960" height="640" loading="lazy" decoding="async" alt=""/></aside><div class="auth-content">{props.children}</div></div> : props.children}
       </main>
     </div>
     <footer class="frame site-footer portal-footer">
@@ -79,7 +80,7 @@ export function Hero({ accountOpen }: { accountOpen: boolean }) {
         </div>
         <p class="rewards-status"><span aria-hidden="true"/>Ad campaigns are coming soon.</p>
       </div>
-      <div class="campaign-art" aria-hidden="true"><div class="campaign-photo"/></div>
+      <div class="campaign-art" aria-hidden="true"><img class="campaign-photo" src={campaignImagePath} width="960" height="640" fetchpriority="high" alt=""/></div>
     </section>
     <section class="rewards-shortcuts" aria-label="Explore Nepocore">
       <a href="/ads"><WorkflowIcon kind="play"/><div><strong>Watch ads</strong><span>Campaigns coming soon</span></div><span aria-hidden="true">→</span></a>
