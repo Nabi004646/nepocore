@@ -448,169 +448,66 @@ tbody tr:hover { background: #202a30 }
 .reward-cover img { box-shadow: 0 18px 48px rgb(0 0 0 / 42%), 0 0 0 1px rgb(160 224 177 / 8%) }
 
 .home {
-  --bg: #0b0d0b;
-  --line: #30382d;
-  --green: #bceca5;
+  --bg: #0b0e0c;
+  --line: #2c382e;
+  --green: #9eefa9;
   background: var(--bg);
 }
-.home .site-header { background: #0b0d0b; box-shadow: none }
-.home .mark { background: var(--green); border-color: transparent; animation: none }
-.home .portal-rail a[aria-current] { background: #243423 }
-.home-opening {
-  display: grid;
-  grid-template-columns: minmax(0, 1.85fr) minmax(15rem, .8fr);
-  align-items: end;
-  gap: clamp(1.5rem, 5vw, 5rem);
-  padding: clamp(1.7rem, 6vw, 6rem) 0 clamp(2rem, 5vw, 4.2rem);
-}
-.home-opening h1 {
-  margin: 0;
-  font-size: clamp(3rem, 7vw, 7rem);
-  font-weight: 780;
-  letter-spacing: -.078em;
-  line-height: .97;
-}
-.home-opening-copy p { margin: 0 0 1.3rem; max-width: 32ch; line-height: 1.65 }
-.home-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .8rem 1.1rem }
-.home-actions > a:not(.button) { text-decoration: underline; text-underline-offset: .24em }
-.home .button { background: var(--green); color: #111a0e; box-shadow: none }
-.home .button:hover { background: #d5f7c5; box-shadow: 0 4px 16px rgb(162 220 131 / 18%) }
-.home-status {
-  padding: clamp(1.2rem, 3vw, 2.3rem);
-  color: #172112;
-  background: #bceca5;
-  border-radius: .4rem;
-}
-.home-status h2 { margin: 0 0 1.1rem; font-size: 1.15rem }
-.home-status dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin: 0 }
-.home-status dl > div { border-top: 1px solid rgb(23 33 18 / 29%); padding-top: .75rem }
-.home-status dt { font-size: clamp(1.3rem, 2.8vw, 2.2rem); font-weight: 740; letter-spacing: -.05em }
-.home-status dd { margin: .15rem 0 0; max-width: 30ch; line-height: 1.42 }
-.home-status + .reward-guide { margin-top: .55rem }
-.home .reward-guide h2 { font-family: inherit; font-weight: 700 }
-@media (min-width: 47.01rem) {
-  .home .site-workspace { display: block }
-  .home .portal-rail { display: none }
-}
-@media (max-width: 47rem) {
-  .home-opening { grid-template-columns: minmax(0, 1fr) }
-}
-@media (max-width: 36rem) {
-  .home-status dl { grid-template-columns: 1fr; gap: .65rem }
-  .home-status dl > div { display: grid; grid-template-columns: 5.6rem 1fr; gap: .55rem; align-items: baseline }
-}
-
-.home {
-  --bg: #292a28;
-  --line: #555754;
-  --green: #38fa7b;
-  padding-top: clamp(1rem, 8vw, 7.5rem);
-  background: linear-gradient(118deg, #3a3b39, #191a19 82%);
-}
-.home .frame { width: min(80%, 76rem) }
 .home .site-workspace { display: block }
 .home .portal-rail { display: none }
-.home .screen { padding-top: 0 }
-.home #about, .home #faq { scroll-margin-top: 1rem }
 .home .portal-footer { padding-bottom: 1.8rem }
-.geometric-header {
-  position: relative;
-  z-index: 2;
+.home .rewards-header { background: var(--bg); box-shadow: none }
+.rewards-header nav { display: flex; gap: clamp(1rem, 3vw, 2.5rem); color: var(--muted); font-size: .92rem }
+.rewards-header .header-login { border: 1px solid var(--line); border-radius: .5rem; padding: .45rem .85rem; white-space: nowrap }
+.home .mark { background: var(--green); border-color: transparent; animation: none }
+.rewards-intro {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
   align-items: center;
-  gap: 1rem;
-  min-height: 6.6rem;
-  margin-bottom: -6.6rem;
-  padding: 0 6.7% 0 3.8%;
-  text-transform: uppercase;
-  font-size: clamp(.75rem, 1.1vw, 1rem);
+  gap: clamp(2rem, 6vw, 6rem);
+  padding: clamp(2rem, 6vw, 5.2rem) 0;
+  border-bottom: 1px solid var(--line);
 }
-.geometric-brand { font-weight: 800 }
-.geometric-header nav { display: flex; gap: clamp(.8rem, 2.7vw, 2.5rem) }
-.geometric-header > .geometric-button { justify-self: end }
-.geometric-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 2.9rem;
-  padding: .6rem 1.15rem;
-  border: 3px solid #f5f5f5;
-  border-radius: 2rem;
-  color: #fff;
-  font-size: .88rem;
-  font-weight: 780;
-  text-transform: uppercase;
+.rewards-copy h1 { font-size: clamp(2.65rem, 6.1vw, 5.8rem); line-height: .99; letter-spacing: -.065em }
+.rewards-copy h1 em { display: block }
+.rewards-copy > p { max-width: 46ch; line-height: 1.68 }
+.rewards-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem 1rem; margin-top: 1.45rem }
+.rewards-actions .button { background: var(--green); color: #102219 }
+.rewards-actions .button:hover { background: #c0f7c7 }
+.rewards-actions .button span { color: inherit }
+.rewards-copy p.rewards-status { display: flex; align-items: center; gap: .5rem; margin: .9rem 0 0; font-size: .84rem }
+.rewards-status span { width: .45rem; height: .45rem; border-radius: 50%; background: #c0b494; flex: none }
+.wallet-guide {
+  padding: clamp(1rem, 3.2vw, 2rem);
+  border: 1px solid #354b3a;
+  border-radius: 1rem;
+  background: linear-gradient(155deg, #18281d 0%, #131a15 45%, #101611 100%);
+  box-shadow: inset 0 1px rgb(206 255 213 / 8%), 0 16px 34px rgb(0 0 0 / 30%);
+  scroll-margin-top: 5rem;
 }
-.geometric-button:hover { border-color: var(--green); color: #111; background: var(--green) }
-.geometric-hero {
-  position: relative;
-  isolation: isolate;
-  aspect-ratio: 1.56;
-  min-height: 31rem;
-  overflow: hidden;
-  background: linear-gradient(#2b2c2b 4%, #1e1f1e 48%, #101110 94%);
-  box-shadow: 0 0 2.8rem rgb(0 0 0 / 42%);
+.wallet-guide-header { display: flex; align-items: center; gap: .8rem; margin-bottom: 1.15rem }
+.wallet-guide-header .workflow-icon { margin: 0; flex: none }
+.wallet-guide-header h2 { margin: 0 0 .2rem }
+.wallet-guide-header p { margin: 0; font-size: .9rem }
+.wallet-guide-rows { border: 1px solid var(--line); border-radius: .6rem; background: #101612; overflow: hidden }
+.wallet-guide details + details { border-top: 1px solid var(--line) }
+.wallet-guide summary { display: grid; grid-template-columns: 1fr auto 1rem; align-items: center; gap: .8rem; min-height: 3.25rem; padding: .65rem .8rem; cursor: pointer; list-style: none }
+.wallet-guide summary::-webkit-details-marker { display: none }
+.wallet-guide summary::after { content: '+'; color: var(--green); text-align: center }
+.wallet-guide details[open] summary::after { content: '−' }
+.wallet-guide summary span:first-child { font-weight: 720 }
+.wallet-guide summary span:nth-child(2) { font-size: .79rem; color: var(--muted) }
+.wallet-guide summary:hover, .wallet-guide details[open] { background: #17241a }
+.wallet-guide summary:focus-visible { outline-offset: -4px }
+.wallet-guide details p { padding: 0 .8rem .85rem; margin: 0; font-size: .88rem }
+.wallet-guide .tile-link { margin-top: 1rem }
+.home .reward-guide h2 { font-family: inherit; font-weight: 700 }
+@media (max-width: 50rem) {
+  .rewards-intro { grid-template-columns: 1fr }
 }
-.home .screen > .geometric-hero { animation: none }
-.geometric-copy { position: relative; z-index: 1; padding: 14% 0 0 4.8% }
-.geometric-copy h1 {
-  margin: 0 0 clamp(1.3rem, 3vw, 2.8rem);
-  font-size: clamp(2rem, 3.55vw, 3.25rem);
-  line-height: 1.14;
-  font-weight: 400;
-  letter-spacing: -.045em;
-  text-transform: uppercase;
-}
-.geometric-copy h1 strong { font-weight: 900 }
-.geometric-copy p { max-width: 43ch; width: 35%; margin-bottom: clamp(1.2rem, 3.3vw, 3.25rem); color: #e0e0de; font-size: clamp(.76rem, .98vw, .95rem); line-height: 1.62 }
-.geometric-art { position: absolute; inset: 0; pointer-events: none; container-type: inline-size }
-.hex { position: absolute; width: var(--w); left: var(--x); top: var(--y); aspect-ratio: 1.1547; filter: drop-shadow(0 1cqw 1cqw rgb(0 0 0 / 36%)) }
-.hex::before { content: ''; position: absolute; inset: 0; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); background: var(--fill) }
-.hex.stone { --fill: linear-gradient(#505150, #343534) }
-.hex.recessed { --fill: linear-gradient(145deg, #111, #252625 55%, #090a09); filter: none }
-.hex.outline {
-  --fill: #59e985;
-  filter: drop-shadow(0 0 .18cqw rgb(70 235 133 / 30%));
-}
-.hex.outline::before {
-  clip-path: polygon(evenodd,
-    25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%, 25% 0,
-    26.2% 2.4%, 2.4% 50%, 26.2% 97.6%, 73.8% 97.6%, 97.6% 50%, 73.8% 2.4%, 26.2% 2.4%);
-}
-.hex.neon {
-  --fill: linear-gradient(140deg, #60e886, #22c864);
-  filter: drop-shadow(0 0 .36cqw rgb(49 220 103 / 32%));
-}
-.hex.upper { --x: 62%; --y: 20%; --w: 30% }
-.hex.center { --x: 38%; --y: 56%; --w: 26% }
-.hex.lower { --x: 7%; --y: 85%; --w: 17% }
-.hex.giant-right { --x: 76%; --y: 17%; --w: 32% }
-.hex.giant-center { --x: 51%; --y: 43%; --w: 29% }
-.hex.bottom-left { --x: 31%; --y: 71%; --w: 25%; --fill: linear-gradient(#353635, #1c1d1c) }
-.hex.bottom-right { --x: 76%; --y: 67%; --w: 34%; --fill: linear-gradient(#303130, #1b1c1b) }
-.hex.small-top { --x: 31%; --y: 12%; --w: 7% }
-.hex.small-middle { --x: 42%; --y: 36.5%; --w: 11% }
-.hex.small-left { --x: 19.5%; --y: 68%; --w: 7.5%; --fill: #323332 }
-.hex.small-right { --x: 95.5%; --y: 72%; --w: 7.5% }
-.hex.ring-top { --x: 58%; --y: 19%; --w: 11% }
-.hex.ring-right { --x: 87%; --y: 35%; --w: 20% }
-.hex.ring-middle { --x: 50%; --y: 75%; --w: 16% }
-.hex.ring-lower { --x: 84%; --y: 83%; --w: 16% }
-.hex.ring-left { --x: 26%; --y: 92%; --w: 15% }
-.hex.chip-edge { --x: -2%; --y: 82%; --w: 7.8% }
-.hex.chip-left { --x: 33%; --y: 68%; --w: 7.8% }
-.hex.chip-middle { --x: 59%; --y: 69%; --w: 7.8% }
-.hex.chip-right { --x: 88%; --y: 33%; --w: 7.8% }
-.geometric-hero + .home-status { margin-top: clamp(2rem, 7vw, 6rem); background: #252725; color: #f0f3f0 }
-.geometric-hero + .home-status dl > div { border-color: var(--line) }
-@media (max-width: 52rem) {
-  .home .frame { width: calc(100% - 2rem) }
-  .geometric-header { grid-template-columns: 1fr auto; align-content: start; min-height: 7.6rem; margin-bottom: -7.6rem; padding: .9rem 5%; gap: .7rem }
-  .geometric-header nav { grid-column: 1 / -1; grid-row: 2; flex-wrap: wrap; gap: .35rem 1rem }
-  .geometric-copy { padding: 8.7rem 6% 7rem }
-  .geometric-copy p { width: 72%; max-width: 29ch }
-  .geometric-art { inset: auto -1% 0 14%; height: 43%; opacity: .8 }
-  .geometric-copy { padding-bottom: 11rem }
-  .geometric-hero { aspect-ratio: auto }
+@media (max-width: 35rem) {
+  .rewards-header .top { flex-wrap: wrap; gap: 0 .75rem; min-height: 0; padding-block: .55rem }
+  .rewards-header .brand { font-size: 1.12rem }
+  .rewards-header nav { order: 1; width: 100%; gap: 1.15rem; margin-top: .4rem }
+  .rewards-header nav a { display: inline-flex; align-items: center; min-height: 2.5rem }
 }
