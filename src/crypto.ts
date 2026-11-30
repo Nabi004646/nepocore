@@ -12,7 +12,10 @@ export async function seal(key: string, context: string, value: object) {
     await importKey(key),
     encoder.encode(JSON.stringify(value))
   );
-  return 'v1.' + btoa(String.fromCharCode(...iv)) + '.' + btoa(String.fromCharCode(...new Uint8Array(encrypted)));
+  const bytes = new Uint8Array(encrypted);
+  let raw = '';
+  for (let i = 0; i < bytes.length; i += 8192) raw += String.fromCharCode(...bytes.subarray(i, i + 8192));
+  return 'v1.' + btoa(String.fromCharCode(...iv)) + '.' + btoa(raw);
 }
 
 export async function unseal(key: string, context: string, cipher: string) {
