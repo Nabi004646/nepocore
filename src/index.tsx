@@ -233,7 +233,7 @@ app.post('/withdraw', memberRoute(async (c, m) => {
 }));
 
 const adminPages = ['providers', 'campaigns', 'users', 'withdrawals', 'ledger', 'settings'];
-const adminNav = <nav aria-label="Admin" class="admin-nav"><a href="/admin">Overview</a>{adminPages.map(name => <a href={'/admin/' + name}>{name[0].toUpperCase() + name.slice(1)}</a>)}</nav>;
+const adminNav = (path: string) => <nav aria-label="Admin" class="admin-nav"><a href="/admin" aria-current={path === '/admin' ? 'page' : undefined}>Overview</a>{adminPages.map(name => <a href={'/admin/' + name} aria-current={path === '/admin/' + name ? 'page' : undefined}>{name[0].toUpperCase() + name.slice(1)}</a>)}</nav>;
 
 function adminRoute(handler: (c: AppContext, m: Member) => Response | Promise<Response>) {
   return memberRoute(async (c, m) => {
@@ -281,7 +281,7 @@ app.post('/admin/mfa/verify', mfaRoute(async (c, m) => {
 }));
 
 function adminPage(c: AppContext, title: string, content: Child) {
-  return page(c, title, <><h1>{title}</h1>{adminNav}{content}</>, true);
+  return page(c, title, <><h1>{title}</h1>{adminNav(c.req.path)}{content}</>, true);
 }
 app.get('/admin', adminRoute(async (c, m) => {
   const [users, withdrawals, campaigns] = await Promise.all([
