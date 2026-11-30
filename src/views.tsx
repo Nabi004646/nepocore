@@ -77,7 +77,7 @@ export function Hero({ accountOpen }: { accountOpen: boolean }) {
           {accountOpen && <a class="button" href="/signup">Create an account</a>}
           <a class={accountOpen ? 'text-link' : 'button'} href="#how-it-works">See how rewards work <span aria-hidden="true">↓</span></a>
         </div>
-        {!accountOpen && <p class="rewards-status"><span aria-hidden="true"/>Sign-up and sign-in are currently paused.</p>}
+        <p class="rewards-status"><span aria-hidden="true"/>Member dashboards are currently paused.</p>
       </div>
       <section id="wallet-guide" class="wallet-guide" aria-labelledby="status-title">
         <div class="wallet-guide-header">
