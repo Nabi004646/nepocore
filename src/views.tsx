@@ -36,19 +36,17 @@ export function Layout(props: { title: string; name: string; path: string; membe
     || (href === '/wallet' && ['/withdraw', '/transactions'].includes(props.path));
   return <html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
     <meta name="theme-color" content="#0b0d0b"/>
-    <title>{props.title} | {props.name}</title><link rel="stylesheet" href="/layout.css?v=geometric-green"/></head>
+    <title>{props.title} | {props.name}</title><link rel="stylesheet" href="/layout.css?v=rewards-home"/></head>
     <body class={props.path === '/' ? 'home' : undefined}><a href="#main" class="skip">Skip to content</a>
-    {props.path === '/' ? <header class="frame geometric-header">
-      <a class="geometric-brand" href="/">Company Name</a>
+    {props.path === '/' ? <header class="site-header rewards-header"><div class="frame top">
+      <a class="brand" href="/"><span aria-hidden="true" class="mark"/>{props.name} Rewards</a>
       <nav aria-label="Main navigation">
-        <a href="/" aria-current="page">Home</a>
-        <a href="#how-it-works">Services</a>
-        <a href="#about">About</a>
-        <a href="/contact">Contact</a>
-        <a href="#faq">FAQ</a>
+        <a href="#how-it-works">How it works</a>
+        <a href="#wallet-guide">Wallet</a>
+        <a href="/contact">Help</a>
       </nav>
-      <a class="geometric-button" href="/signup">Sign up</a>
-    </header> : <header class="site-header"><div class="frame top"><a class="brand" href={props.member ? '/dashboard' : '/'}><span aria-hidden="true" class="mark"/>{props.name}</a>
+      <a class="header-login" href="/login">Log in</a>
+    </div></header> : <header class="site-header"><div class="frame top"><a class="brand" href={props.member ? '/dashboard' : '/'}><span aria-hidden="true" class="mark"/>{props.name}</a>
       {props.member
         ? <div class="header-links"><a class="balance" href="/wallet">{props.available === undefined ? 'Wallet' : money(props.available)}</a><a href="/profile">Profile</a></div>
         : <div class="header-links"><a class="header-login" href="/login" aria-current={props.path === '/login' ? 'page' : undefined}>Log in</a><a class="button small" href="/signup" aria-current={props.path === '/signup' ? 'page' : undefined}>Sign up</a></div>}
@@ -69,29 +67,30 @@ export function Layout(props: { title: string; name: string; path: string; membe
   </html>;
 }
 
-export function Hero() {
+export function Hero({ accountOpen }: { accountOpen: boolean }) {
   return <>
-    <section class="geometric-hero" aria-labelledby="home-title">
-      <div class="geometric-art" aria-hidden="true">
-        <span class="hex recessed upper"/><span class="hex recessed center"/><span class="hex recessed lower"/>
-        <span class="hex stone giant-right"/><span class="hex stone giant-center"/><span class="hex stone bottom-left"/><span class="hex stone bottom-right"/>
-        <span class="hex stone small-top"/><span class="hex stone small-middle"/><span class="hex stone small-left"/><span class="hex stone small-right"/>
-        <span class="hex outline ring-top"/><span class="hex outline ring-right"/><span class="hex outline ring-middle"/><span class="hex outline ring-lower"/><span class="hex outline ring-left"/>
-        <span class="hex neon chip-edge"/><span class="hex neon chip-left"/><span class="hex neon chip-middle"/><span class="hex neon chip-right"/>
+    <section class="rewards-intro" aria-labelledby="home-title">
+      <div class="rewards-copy">
+        <h1 id="home-title">Earn rewards for <em>verified ad views.</em></h1>
+        <p>Watch eligible ads and follow each reward in your wallet. You can request a withdrawal once your funds are available and a payout option is offered in your country.</p>
+        <div class="rewards-actions">
+          {accountOpen && <a class="button" href="/signup">Create an account</a>}
+          <a class={accountOpen ? 'text-link' : 'button'} href="#how-it-works">See how rewards work <span aria-hidden="true">↓</span></a>
+        </div>
+        {!accountOpen && <p class="rewards-status"><span aria-hidden="true"/>Sign-up and sign-in are currently paused.</p>}
       </div>
-      <div class="geometric-copy">
-        <h1 id="home-title">Abstract<br/><strong>Geometric</strong></h1>
-        <p>Lorem ipsum dolor sit amet, consectetur adipiscing rutrum metus at enim congue scelerisque sed suscipit metu non iaculis semper consectetur adipiscing elit.</p>
-        <a class="geometric-button" href="#how-it-works">Learn more</a>
-      </div>
-    </section>
-    <section id="about" class="home-status" aria-labelledby="status-title">
-      <h2 id="status-title">What your wallet shows</h2>
-      <dl>
-        <div><dt>Pending</dt><dd>A reward is still under review.</dd></div>
-        <div><dt>Available</dt><dd>Funds you can request when a payout option is open to you.</dd></div>
-        <div><dt>Paid</dt><dd>A completed withdrawal recorded in your history.</dd></div>
-      </dl>
+      <section id="wallet-guide" class="wallet-guide" aria-labelledby="status-title">
+        <div class="wallet-guide-header">
+          <WorkflowIcon kind="wallet"/>
+          <div><h2 id="status-title">Inside your wallet</h2><p>What each status means</p></div>
+        </div>
+        <div class="wallet-guide-rows">
+          <details name="wallet-status" open><summary><span>Pending</span><span>Under review</span></summary><p>The provider is checking that the ad view met the campaign rules.</p></details>
+          <details name="wallet-status"><summary><span>Available</span><span>In your balance</span></summary><p>These funds can be requested when an eligible payout option is available to you.</p></details>
+          <details name="wallet-status"><summary><span>Paid</span><span>In your history</span></summary><p>A withdrawal shows as paid once the completed transfer is recorded.</p></details>
+        </div>
+        <a class="tile-link" href="/reward-policy">Read the reward policy <span aria-hidden="true">↗</span></a>
+      </section>
     </section>
     <section id="how-it-works" class="reward-guide">
       <h2>From ad to wallet</h2>
@@ -104,7 +103,7 @@ export function Hero() {
     <section id="faq" class="reward-guide"><h2>Questions</h2><div class="question-panel">
       <details><summary>Where can I earn rewards?</summary><p>Campaigns and withdrawal options vary by country.</p></details>
       <details><summary>When can I withdraw?</summary><p>You can request a withdrawal from your available balance when an eligible payout option is offered.</p></details>
-      <a class="text-link" href="/login">Log in</a><br/><a class="text-link" href="/contact">Contact support <span aria-hidden="true">↗</span></a>
+      <a class="text-link" href="/contact">Contact support <span aria-hidden="true">↗</span></a>
     </div></section>
   </>;
 }
