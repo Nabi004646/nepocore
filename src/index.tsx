@@ -106,7 +106,7 @@ async function authForm(c: AppContext, signup: boolean, message?: string) {
       <div class="cf-turnstile" data-sitekey={c.env.TURNSTILE_SITE_KEY}></div>
       <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
       <button>{title}</button></form>
-      : googleReady ? <p>After sign-in, your dashboard will show its current status.</p> : <Empty title="Account access is paused" detail="Registration and sign-in open once account verification is configured."/>}</>);
+      : googleReady ? <p>After sign-in, you can open your dashboard.</p> : <Empty title="Account access is paused" detail="Registration and sign-in open once account verification is configured."/>}</>);
 }
 
 for (const signup of [false, true]) {
@@ -164,17 +164,25 @@ app.post('/logout', async c => {
 
 function memberRoute(handler: (c: AppContext, m: Member) => Response | Promise<Response>) {
   return async (c: AppContext) => {
-    if (!c.req.path.startsWith('/admin')) {
-      const verified = await auth(c)?.auth.getUser();
-      if (!verified?.data.user?.email_confirmed_at) return c.redirect('/login', 303);
-      return page(c, 'Dashboard is paused', <><h1>Dashboard is paused</h1>
-        <p>You are signed in. Ads, wallet activity and withdrawals are paused.</p>
-        <form method="post" action="/logout"><button>Sign out</button></form></>);
-    }
     if (!c.env.SUPABASE_SECRET_KEY) {
-      const verified = await auth(c)?.auth.getUser();
-      if (!verified?.data.user) return c.redirect('/login', 303);
-      return c.text('Admin access is awaiting server configuration.', 503);
+      const session = auth(c);
+      const user = (await session?.auth.getUser())?.data.user;
+      if (!session || !user?.email_confirmed_at) return c.redirect('/login', 303);
+      const path = c.req.path;
+      if (path.startsWith('/admin')) return c.text('Admin access is awaiting server configuration.', 503);
+      const profile = optionalData(await session.from('nepocore_profiles').select('display_name,status').eq('user_id', user.id).maybeSingle());
+      if (profile && profile.status !== 'active') return page(c, 'Account restricted', <><h1>Account restricted</h1><a href="/contact">Contact support</a></>, true);
+      if (c.req.method !== 'GET') return c.text('This action is currently unavailable.', 503);
+      if (path === '/dashboard') return page(c, 'Dashboard', <><h1>Dashboard</h1><p>Welcome{profile?.display_name ? ' back, ' + profile.display_name : ''}. Open Watch ads to check campaign availability.</p><div class="page-actions"><a class="button" href="/ads">Watch ads</a><a href="/wallet">View wallet</a></div></>, true);
+      if (path === '/ads') return page(c, 'Watch ads', <><h1>Watch ads</h1><Empty title="Ads will come" detail="Check back here for campaigns available in your country."/></>, true);
+      if (path === '/profile') return page(c, 'Profile', <><h1>Profile</h1><p>{user.email}</p><form method="post" action="/logout"><button>Sign out</button></form></>, true);
+      if (path === '/withdraw') return page(c, 'Withdraw', <><h1>Withdraw</h1><Empty title="Withdrawals unavailable" detail="Payout options will appear here when available."/></>, true);
+      if (path === '/wallet' || path === '/transactions') {
+        const rows = requireData(await session.from('nepocore_ledger_entries').select('created_at,kind,bucket,cents').eq('user_id', user.id).order('id', {ascending:false}).limit(50));
+        const title = path === '/wallet' ? 'Wallet' : 'Transactions';
+        return page(c, title, <><h1>{title}</h1><h2>Recent activity</h2><Records fields={['Date','Activity','Status','USD']} rows={rows.map(row => [date(row.created_at),label(row.kind),row.bucket,money(row.cents)])}/></>, true);
+      }
+      return c.notFound();
     }
     const m = await getMember(c);
     if (!m) return c.redirect('/login', 303);
@@ -197,7 +205,7 @@ app.get('/dashboard', memberRoute(async (c, m) => {
 app.get('/ads', memberRoute(async (c, m) => {
   const balance = await wallet(m);
   if (m.profile.country) await adscend.listEligibleAds(m.user.id, m.profile.country);
-  return page(c, 'Watch ads', <><h1>Watch ads</h1><Empty title="No ads available" detail="Eligible campaigns will appear here after provider approval."/></>, true, balance.available);
+  return page(c, 'Watch ads', <><h1>Watch ads</h1><Empty title="Ads will come" detail="Check back here for campaigns available in your country."/></>, true, balance.available);
 }));
 app.get('/ads/:session', memberRoute(async (c, m) => {
   const id = c.req.param('session') || '';
@@ -250,11 +258,14 @@ app.get('/profile', memberRoute(async (c, m) => {
 app.post('/profile', memberRoute(async (c, m) => {
   const display_name = field(await c.req.formData(), 'display_name');
   if (display_name.length > 80) return c.text('Display name is too long.', 400);
-  requireData(await m.db.from('nepocore_profiles').update({ display_name }).eq('user_id', m.user.id));
+  optionalData(await m.db.from('nepocore_profiles').update({ display_name }).eq('user_id', m.user.id));
   return c.redirect('/profile', 303);
 }));
 
 app.get('/withdraw', memberRoute(async (c, m) => {
+  if (!c.env.SUPABASE_SECRET_KEY || !c.env.DESTINATION_KEY) {
+    return page(c, 'Withdraw', <><h1>Withdraw</h1><Empty title="Withdrawals unavailable" detail="Payout options will appear here when available."/></>, true);
+  }
   const [balance, settings, methods] = await Promise.all([wallet(m),
     m.db.from('nepocore_settings').select('withdrawals_enabled,minimum_cents,maintenance,countries').single(),
     m.db.from('nepocore_payout_options').select('method').eq('country', m.profile.country ?? '--').eq('enabled', true)]);
