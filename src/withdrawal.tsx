@@ -10,9 +10,9 @@ const limit = 256 * 1024;
 export function WithdrawalOptions({ balance, enabled = [], minimum }: {
   balance: number; enabled?: string[]; minimum?: number;
 }) {
-  return <><h1>Withdraw</h1><div class="card"><h2>Available balance</h2><strong>{money(balance)} USD</strong></div>
+  return <><div class="payout-hero"><div><h1>Withdraw</h1><a class="tile-link" href="/transactions">View transaction history →</a></div><div class="payout-balance"><h2>Available balance</h2><strong>{money(balance)}</strong> <span>USD</span></div></div>
     <p>Choose how to identify your payout destination. Upload a receiving QR or payment document (PNG or JPEG, up to 256 KB). Keep passwords, PINs and card security details out of uploads.</p>
-    {['qr', 'details'].map(mode => <section class="card"><h2>{mode === 'qr' ? 'Upload your QR' : 'Enter account details'}</h2>
+    <div class="withdrawal-choices">{['qr', 'details'].map(mode => <section class="card withdrawal-choice"><h2>{mode === 'qr' ? 'Upload your QR' : 'Enter account details'}</h2>
       {providers.map(provider => {
         const ready = enabled.includes(provider.id) && minimum !== undefined && balance >= minimum;
         return <details name="withdraw-method"><summary><img width="24" height="24" loading="lazy" alt="" referrerpolicy="no-referrer" src={'https://www.google.com/s2/favicons?sz=64&domain=' + provider.domain}/>{provider.name}</summary>
@@ -27,7 +27,7 @@ export function WithdrawalOptions({ balance, enabled = [], minimum }: {
             <label>Amount in USD<input name="amount" type="number" min={minimum ? minimum/100 : .01} max={balance/100} step=".01" required/></label>
             <button disabled={!ready}>Request withdrawal</button>{!ready && <p>{enabled.includes(provider.id) && minimum ? 'Minimum available balance: ' + money(minimum) : 'This payout method is awaiting activation.'}</p>}
           </form></details>;
-      })}</section>)}</>;
+      })}</section>)}</div></>;
 }
 
 function base64(bytes: Uint8Array) {
