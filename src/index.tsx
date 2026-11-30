@@ -8,7 +8,7 @@ import { handleWebhook, adscend } from './ads.ts';
 import { auth, database, getMember, hasAdminAccess, optionalData, requireData } from './backend.ts';
 import type { AppContext, AppEnv } from './backend.ts';
 import { seal, unseal } from './crypto.ts';
-import { isUuid, money, parseCents } from './money.ts';
+import { isUuid, money, parseCents, parsePoints, points, pointsPerCent } from './money.ts';
 import { Empty, Hero, Layout, policies, publicPaths, Records, Stats } from './views.tsx';
 
 const app = new Hono<AppEnv>();
@@ -61,10 +61,13 @@ app.get(campaignImagePath, c => c.body(Uint8Array.from(atob(campaignImageBase64)
 
 app.get('/robots.txt', c => c.text([
   'User-agent: *',
+  'Allow: /',
   'Disallow: /webhooks/',
   'Sitemap: ' + c.env.SITE_ORIGIN + '/sitemap.xml',
   ''
 ].join('\n'), 200, { 'Cache-Control': 'public, max-age=300' }));
+
+app.get('/robot.txt', c => c.redirect('/robots.txt', 301));
 
 app.get('/sitemap.xml', c => c.body(
   '<?xml version="1.0" encoding="UTF-8"?>\n' +
@@ -79,9 +82,9 @@ app.get('/llms.txt', c => {
   return c.text([
     '# Nepocore Rewards',
     '',
-    '> Nepocore Rewards is free to join and is designed for earning USD rewards by watching eligible ads. Campaigns are coming soon.',
+    '> Nepocore Rewards is free to join and is designed for earning points by watching eligible ads. Campaigns are coming soon.',
     '',
-    'Ad providers must verify eligible views. The wallet shows pending, available and paid statuses. Campaign availability, review times and withdrawal options vary by country.',
+    'Ad providers must verify eligible views. The wallet shows pending, available and paid statuses. 1,000 points equal $1 USD at redemption. Campaign availability, review times and withdrawal options vary by country.',
     '',
     '## Public information',
     '',
@@ -318,7 +321,7 @@ function memberRoute(handler: (c: AppContext, m: Member) => Response | Promise<R
       if (path === '/wallet' || path === '/transactions') {
         const rows = requireData(await session.from('nepocore_ledger_entries').select('created_at,kind,bucket,cents').eq('user_id', user.id).order('id', {ascending:false}).limit(50));
         const title = path === '/wallet' ? 'Wallet' : 'Transactions';
-        return page(c, title, <><h1>{title}</h1><h2>Recent activity</h2><Records fields={['Date','Activity','Status','USD']} rows={rows.map(row => [date(row.created_at),label(row.kind),row.bucket,money(row.cents)])}/></>, true);
+        return page(c, title, <><h1>{title}</h1><h2>Recent activity</h2><Records fields={['Date','Activity','Status','Points']} rows={rows.map(row => [date(row.created_at),label(row.kind),row.bucket,points(row.cents)])}/></>, true);
       }
       return c.notFound();
     }
@@ -336,7 +339,7 @@ app.get('/dashboard', memberRoute(async (c, m) => {
   ]);
   if (sessions.error) throw sessions.error;
   return page(c, 'Dashboard', <><p class="eyebrow">YOUR ACCOUNT</p><h1>Dashboard</h1><Stats items={[
-    ['Available USD', money(balance.available)], ['Pending USD', money(balance.pending)], ['Verified today (UTC)', String(sessions.count ?? 0)]
+    ['Available points', points(balance.available)], ['Pending points', points(balance.pending)], ['Verified today (UTC)', String(sessions.count ?? 0)]
   ]}/><div class="page-actions"><a class="button" href="/ads">Watch ads</a><a href="/wallet">View wallet</a></div></>, true, balance.available);
 }));
 
@@ -360,14 +363,14 @@ async function ledger(m: Member, before?: number) {
   return requireData(await query);
 }
 function entryRecords(rows: Awaited<ReturnType<typeof ledger>>) {
-  return <Records fields={['Date','Activity','Balance','USD']} rows={rows.map(row => [date(row.created_at), label(row.kind), row.bucket, money(row.cents)])}/>;
+  return <Records fields={['Date','Activity','Balance','Points']} rows={rows.map(row => [date(row.created_at), label(row.kind), row.bucket, points(row.cents)])}/>;
 }
 
 app.get('/wallet', memberRoute(async (c, m) => {
   const [balance, entries] = await Promise.all([wallet(m), ledger(m)]);
   return page(c, 'Wallet', <><h1>Wallet</h1><Stats items={[
-    ['Available', money(balance.available)], ['Pending', money(balance.pending)], ['Reserved', money(balance.reserved)],
-    ['Lifetime paid', money(balance.paid)], ['Reversed', money(balance.reversed)]
+    ['Available', points(balance.available)], ['Pending', points(balance.pending)], ['Reserved', points(balance.reserved)],
+    ['Lifetime paid', points(balance.paid)], ['Reversed', points(balance.reversed)]
   ]}/><div class="page-actions"><a class="button" href="/withdraw">Withdrawal options</a><a href="/transactions">Transaction history</a></div>
     <div class="section-heading"><h2>Recent wallet activity</h2><a class="tile-link" href="/transactions">View history <span aria-hidden="true">↗</span></a></div>{entryRecords(entries.slice(0, 5))}</>, true, balance.available);
 }));
@@ -379,7 +382,7 @@ app.get('/transactions', memberRoute(async (c, m) => {
   ]);
   return page(c, 'Transactions', <><h1>Transactions</h1><h2>Wallet ledger</h2>{entryRecords(entries.slice(0, 50))}
     {entries.length > 50 && <p><a href={'/transactions?before=' + entries[49].id}>Older wallet entries</a></p>}
-    <h2>Recent withdrawal requests</h2><Records fields={['Date','Amount','Status']} rows={requireData(requests).map(row => [date(row.created_at), money(row.cents), row.status])}/></>, true);
+    <h2>Recent withdrawal requests</h2><Records fields={['Date','Amount','Status']} rows={requireData(requests).map(row => [date(row.created_at), points(row.cents), row.status])}/></>, true);
 }));
 
 app.get('/profile', memberRoute(async (c, m) => {
@@ -416,7 +419,7 @@ app.get('/withdraw', memberRoute(async (c, m) => {
 app.post('/withdraw', memberRoute(async (c, m) => {
   const form = await c.req.formData();
   const method = field(form, 'method');
-  const amount = parseCents(field(form, 'amount'));
+  const amount = form.has('amount_points') ? parsePoints(field(form, 'amount_points')) : parseCents(field(form, 'amount'));
   const key = field(form, 'key');
   const destination = await payoutDestination(method, form);
   if (!c.env.DESTINATION_KEY || !m.profile.country) return c.text('Withdrawals unavailable.', 503);
@@ -504,7 +507,7 @@ app.post('/admin/providers/pause', adminRoute(async (c, m) => {
 }));
 app.get('/admin/campaigns', adminRoute(async (c, m) => {
   const rows = requireData(await m.db.from('nepocore_campaigns').select('name,provider,format,reward_cents,active').limit(100));
-  return adminPage(c, 'Campaigns', <><p>Campaign creation opens after a provider and its video inventory are approved.</p><Records fields={['Campaign','Provider','Format','Reward','Status']} rows={rows.map(row => [row.name, row.provider, row.format, money(row.reward_cents), row.active ? 'Active' : 'Paused'])}/></>);
+  return adminPage(c, 'Campaigns', <><p>Campaign creation opens after a provider and its video inventory are approved.</p><Records fields={['Campaign','Provider','Format','Reward','Status']} rows={rows.map(row => [row.name, row.provider, row.format, points(row.reward_cents), row.active ? 'Active' : 'Paused'])}/></>);
 }));
 app.get('/admin/users', adminRoute(async (c, m) => {
   const q = (c.req.query('q') ?? '').trim().slice(0, 80);
@@ -653,16 +656,17 @@ app.get('/admin/ledger', adminRoute(async (c, m) => {
 app.get('/admin/settings', adminRoute(async (c, m) => {
   const settings = requireData(await m.db.from('nepocore_settings').select('withdrawals_enabled,minimum_cents,countries,maintenance').single());
   return adminPage(c, 'Settings', <><Stats items={[
-    ['Withdrawals', settings.withdrawals_enabled ? 'Enabled' : 'Disabled'], ['Minimum withdrawal', settings.minimum_cents ? money(settings.minimum_cents) : 'Not set'],
-    ['Payout countries', settings.countries.join(', ') || 'None'], ['Currency', 'USD']
+    ['Withdrawals', settings.withdrawals_enabled ? 'Enabled' : 'Disabled'], ['Minimum withdrawal', settings.minimum_cents ? points(settings.minimum_cents) : 'Not set'],
+    ['Payout countries', settings.countries.join(', ') || 'None'], ['Conversion', '1,000 pts = $1 USD']
   ]}/><form method="post" class="card stack"><label>Maintenance<select name="maintenance"><option value="off" selected={!settings.maintenance}>Off</option><option value="on" selected={settings.maintenance}>On</option></select></label>
-    <label>Minimum withdrawal in USD<input name="minimum" inputmode="decimal" value={settings.minimum_cents ? (settings.minimum_cents / 100).toFixed(2) : ''}/></label><button>Save settings</button></form></>);
+    <label>Minimum withdrawal in points<input name="minimum_points" type="number" min={pointsPerCent} step={pointsPerCent} value={settings.minimum_cents ? settings.minimum_cents * pointsPerCent : ''}/></label><button>Save settings</button></form></>);
 }));
 app.post('/admin/settings', adminRoute(async (c, m) => {
   const form = await c.req.formData();
   const maintenance = field(form, 'maintenance');
-  const minimum = field(form, 'minimum');
-  const cents = minimum ? parseCents(minimum) : null;
+  const usesPoints = form.has('minimum_points');
+  const minimum = field(form, usesPoints ? 'minimum_points' : 'minimum');
+  const cents = minimum ? (usesPoints ? parsePoints(minimum) : parseCents(minimum)) : null;
   if (!['on','off'].includes(maintenance) || (minimum && !cents)) return c.text('Check settings.', 400);
   optionalData(await m.db.rpc('nepocore_admin_change', { p_actor: m.user.id, p_action: 'settings', p_target: maintenance, p_value: cents === null ? '' : String(cents) }));
   return c.redirect('/admin/settings', 303);
