@@ -82,6 +82,7 @@ def check_sections(root):
 def check_mobile_navigation(browser, origin):
     page=browser.new_page(viewport={'width':360,'height':780},has_touch=True,is_mobile=True,reduced_motion='reduce')
     page.route('https://www.googletagmanager.com/**',lambda route:route.abort())
+    page.set_default_navigation_timeout(60000)
     page.set_default_timeout(7000)
     try:
         page.goto(origin+'/',wait_until='domcontentloaded')
@@ -102,6 +103,7 @@ def check_mobile_navigation(browser, origin):
 def check_viewport(browser, origin, width, height):
     page = browser.new_page(viewport={'width':width, 'height':height}, has_touch=width<600, is_mobile=width<600, reduced_motion='reduce')
     page.route('https://www.googletagmanager.com/**',lambda route:route.abort())
+    page.set_default_navigation_timeout(60000)
     page.set_default_timeout(9000)
     try:
         for slug in PRIORITY:

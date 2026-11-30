@@ -54,7 +54,7 @@ jobs:
           python scripts/check-worksheet-print.py --origin http://127.0.0.1:8765
           python scripts/check-tool-experience.py --origin http://127.0.0.1:8765
 
-      - name: Verify the published tools on Nepocore
+      - name: Verify published assets match the release
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
           python - <<'PY'
@@ -72,4 +72,32 @@ jobs:
           else:
               raise SystemExit('Published tool assets did not match this build within the deployment window')
           PY
-          python scripts/check-tool-experience.py --origin https://nepocore.com
+
+      - name: Check live browser access
+        id: live_access
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+
+          with sync_playwright() as playwright:
+              browser = playwright.chromium.launch()
+              page = browser.new_page(viewport={'width': 360, 'height': 780}, is_mobile=True, has_touch=True)
+              response = page.goto('https://nepocore.com/', wait_until='domcontentloaded', timeout=60000)
+              challenged = response is not None and response.headers.get('cf-mitigated') == 'challenge'
+              if challenged:
+                  message = 'Cloudflare requested human verification from the GitHub runner. Live browser interactions were skipped. The build browser checks and published asset comparisons passed.'
+                  print(f'::warning::{message}')
+                  with Path(os.environ['GITHUB_STEP_SUMMARY']).open('a') as summary:
+                      print(message, file=summary)
+              elif response is None or not response.ok:
+                  raise RuntimeError(f'Production homepage returned HTTP {response.status if response else "unknown"}')
+              with Path(os.environ['GITHUB_OUTPUT']).open('a') as output:
+                  print(f'available={str(not challenged).lower()}', file=output)
+              browser.close()
+          PY
+      - name: Exercise the ten published tools in a browser
+        if: steps.live_access.outputs.available == 'true'
+        run: python scripts/check-tool-experience.py --origin https://nepocore.com
