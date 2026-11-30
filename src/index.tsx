@@ -1,3 +1,4 @@
+import { campaignImageBase64, campaignImagePath } from './campaign-image.ts';
 import { WithdrawalOptions, payoutDestination } from './withdrawal.tsx';
 import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
@@ -50,6 +51,11 @@ app.use('*', async (c, next) => {
 function accountAccessConfigured(env: AppContext['env']) {
   return Boolean(env.SUPABASE_URL && env.SUPABASE_PUBLISHABLE_KEY && env.SUPABASE_SECRET_KEY && env.TURNSTILE_SITE_KEY);
 }
+
+app.get(campaignImagePath, c => c.body(Uint8Array.from(atob(campaignImageBase64), char => char.charCodeAt(0)), 200, {
+  'Content-Type': 'image/webp',
+  'Cache-Control': 'public, max-age=31536000, immutable'
+}));
 
 app.get('/', c => page(c, 'Watch ads and track rewards', <Hero accountOpen={googleConfigured(c) || accountAccessConfigured(c.env)}/>));
 for (const [path, [title, copy]] of Object.entries(policies)) {
