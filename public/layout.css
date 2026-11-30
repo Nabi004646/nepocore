@@ -505,7 +505,7 @@ tbody tr:hover { background: #202a30 }
   --line: #555754;
   --green: #38fa7b;
   padding-top: clamp(1rem, 8vw, 7.5rem);
-  background: linear-gradient(118deg, #595a57, #272826 82%);
+  background: linear-gradient(118deg, #3a3b39, #191a19 82%);
 }
 .home .frame { width: min(80%, 76rem) }
 .home .site-workspace { display: block }
@@ -549,7 +549,7 @@ tbody tr:hover { background: #202a30 }
   aspect-ratio: 1.56;
   min-height: 31rem;
   overflow: hidden;
-  background: linear-gradient(#353635 4%, #282928 48%, #141514 94%);
+  background: linear-gradient(#2b2c2b 4%, #1e1f1e 48%, #101110 94%);
   box-shadow: 0 0 2.8rem rgb(0 0 0 / 42%);
 }
 .home .screen > .geometric-hero { animation: none }
@@ -566,12 +566,22 @@ tbody tr:hover { background: #202a30 }
 .geometric-copy p { max-width: 43ch; width: 35%; margin-bottom: clamp(1.2rem, 3.3vw, 3.25rem); color: #e0e0de; font-size: clamp(.76rem, .98vw, .95rem); line-height: 1.62 }
 .geometric-art { position: absolute; inset: 0; pointer-events: none; container-type: inline-size }
 .hex { position: absolute; width: var(--w); left: var(--x); top: var(--y); aspect-ratio: 1.1547; filter: drop-shadow(0 1cqw 1cqw rgb(0 0 0 / 36%)) }
-.hex::before, .hex.outline::after { content: ''; position: absolute; inset: 0; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); background: var(--fill) }
+.hex::before { content: ''; position: absolute; inset: 0; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); background: var(--fill) }
 .hex.stone { --fill: linear-gradient(#505150, #343534) }
 .hex.recessed { --fill: linear-gradient(145deg, #111, #252625 55%, #090a09); filter: none }
-.hex.outline { --fill: linear-gradient(145deg, #5ff980, #4cae79 42%, #36e5cb); filter: drop-shadow(0 0 .3cqw #185f4d) }
-.hex.outline::after { inset: max(2px, .32cqw); background: #202220 }
-.hex.neon { --fill: linear-gradient(140deg, #14f653, #00f191 80%); filter: drop-shadow(0 0 .7cqw rgb(0 255 100 / 57%)) }
+.hex.outline {
+  --fill: #59e985;
+  filter: drop-shadow(0 0 .18cqw rgb(70 235 133 / 30%));
+}
+.hex.outline::before {
+  clip-path: polygon(evenodd,
+    25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%, 25% 0,
+    26.2% 2.4%, 2.4% 50%, 26.2% 97.6%, 73.8% 97.6%, 97.6% 50%, 73.8% 2.4%, 26.2% 2.4%);
+}
+.hex.neon {
+  --fill: linear-gradient(140deg, #60e886, #22c864);
+  filter: drop-shadow(0 0 .36cqw rgb(49 220 103 / 32%));
+}
 .hex.upper { --x: 62%; --y: 20%; --w: 30% }
 .hex.center { --x: 38%; --y: 56%; --w: 26% }
 .hex.lower { --x: 7%; --y: 85%; --w: 17% }
@@ -600,5 +610,7 @@ tbody tr:hover { background: #202a30 }
   .geometric-header nav { grid-column: 1 / -1; grid-row: 2; flex-wrap: wrap; gap: .35rem 1rem }
   .geometric-copy { padding: 8.7rem 6% 7rem }
   .geometric-copy p { width: 72%; max-width: 29ch }
-  .geometric-art { top: 25%; left: 23%; opacity: .56 }
+  .geometric-art { inset: auto -1% 0 14%; height: 43%; opacity: .8 }
+  .geometric-copy { padding-bottom: 11rem }
+  .geometric-hero { aspect-ratio: auto }
 }
