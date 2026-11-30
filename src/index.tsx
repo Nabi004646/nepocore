@@ -392,17 +392,63 @@ app.get('/admin/users', adminRoute(async (c, m) => {
   const pageSize = 25;
   const pageLink = (n: number) => '/admin/users?' + new URLSearchParams({ q, status, page: String(n) }).toString();
   let profiles = m.db.from('nepocore_profiles').select('user_id,display_name,country,status').order('created_at', { ascending: false }).order('user_id').range((pageNumber - 1) * pageSize, pageNumber * pageSize);
-  if (status === 'active' || status === 'suspended') profiles = profiles.eq('status', status);
+  if (['active','suspended','archived'].includes(status)) profiles = profiles.eq('status', status);
   if (q) profiles = isUuid(q) ? profiles.eq('user_id', q) : profiles.ilike('display_name', '%' + q.replace(/[\\%_*]/g, '') + '%');
   const [users, flags] = await Promise.all([profiles, m.db.from('nepocore_fraud_flags').select('id,user_id,reason,severity').is('reviewed_at', null).limit(50)]);
-  return adminPage(c, 'Users', <><form class="stack card" method="get"><label>Search by display name or user ID<input name="q" value={q}/></label><label>Account status<select name="status"><option value="">All accounts</option><option value="active" selected={status === 'active'}>Active</option><option value="suspended" selected={status === 'suspended'}>Suspended</option></select></label><button>Find users</button><a href="/admin/users">Clear filters</a></form>
-    <Records fields={['ID','Name','Country','Status','Action','Country verification']} rows={requireData(users).slice(0, pageSize).map(row => [
-      row.user_id,row.display_name,row.country ?? '—',row.status,<form method="post" action="/admin/users/status"><input type="hidden" name="id" value={row.user_id}/><input type="hidden" name="status" value={row.status === 'active' ? 'suspended' : 'active'}/><button>{row.status === 'active' ? 'Suspend' : 'Restore'}</button></form>,<form class="stack" method="post" action="/admin/users/country"><input type="hidden" name="id" value={row.user_id}/><label>Verified country<input name="country" pattern="[A-Z]{2}" maxlength={2} required/></label><button>Save country</button></form>
+  return adminPage(c, 'Users', <><form class="stack card" method="get"><label>Search by display name or user ID<input name="q" value={q}/></label><label>Account status<select name="status"><option value="">All accounts</option><option value="active" selected={status === 'active'}>Active</option><option value="suspended" selected={status === 'suspended'}>Suspended</option><option value="archived" selected={status === 'archived'}>Archived</option></select></label><button>Find users</button><a href="/admin/users">Clear filters</a></form>
+    <Records fields={['User','Country','Status','Actions']} rows={requireData(users).slice(0, pageSize).map(row => [
+      row.display_name || row.user_id, row.country ?? '—', row.status,
+      <a class="tile-link" href={'/admin/users/' + row.user_id}>Manage user</a>
      ])}/><nav class="page-actions" aria-label="User list pages">{pageNumber > 1 && <a href={pageLink(pageNumber - 1)}>Previous</a>}<span>Page {pageNumber}</span>{requireData(users).length > pageSize && <a href={pageLink(pageNumber + 1)}>Next</a>}</nav><h2>Open fraud flags</h2><Records fields={['User','Reason','Severity','Review']} rows={requireData(flags).map(row => [
       row.user_id,row.reason,row.severity,<form method="post" action="/admin/users/flag"><input type="hidden" name="id" value={row.id}/><button>Mark reviewed</button></form>
     ])}/></>);
 }));
-for (const [route, action] of [['status','user_status'], ['flag','review_flag']]) {
+app.get('/admin/users/:id', adminRoute(async (c, m) => {
+  const id = c.req.param('id') ?? '';
+  if (!isUuid(id)) return c.notFound();
+  const profile = optionalData(await m.db.from('nepocore_profiles').select('display_name,country,status,created_at').eq('user_id', id).maybeSingle());
+  if (!profile) return c.notFound();
+  const [account, role, balances, sessions, requests] = await Promise.all([
+    m.db.auth.admin.getUserById(id),
+    m.db.from('nepocore_user_roles').select('role').eq('user_id', id).maybeSingle(),
+    m.db.rpc('nepocore_wallet_summary', { p_user: id }),
+    m.db.from('nepocore_ad_sessions').select('id', { count: 'exact', head: true }).eq('user_id', id).eq('status', 'complete'),
+    m.db.from('nepocore_withdrawals').select('id,cents,status,created_at').eq('user_id', id).order('created_at', { ascending: false }).limit(50)
+  ]);
+  if (account.error) throw account.error;
+  const user = account.data.user;
+  const balance: Balances = requireData(balances);
+  if (sessions.error) throw sessions.error;
+  const admin = optionalData(role);
+  return adminPage(c, profile.display_name || 'Manage user', <>
+    <p><a href="/admin/users">Back to users</a> · <a href={'/admin/ledger?user=' + id}>View wallet ledger</a></p>
+    {c.req.query('saved') === '1' && <p class="notice" role="status">Profile saved.</p>}
+    <section class="card"><h2>Profile and progress</h2>
+      <dl><dt>Email</dt><dd>{user?.email ?? 'Unavailable'}</dd><dt>User ID</dt><dd>{id}</dd>
+      <dt>Joined</dt><dd>{date(profile.created_at)}</dd><dt>Email verification</dt><dd>{user?.email_confirmed_at ? 'Verified' : 'Pending'}</dd>
+      <dt>Country verification</dt><dd>{profile.country ?? 'Pending'}</dd>
+      <dt>Last sign-in</dt><dd>{user?.last_sign_in_at ? date(user.last_sign_in_at) : 'Unavailable'}</dd></dl>
+      <Stats items={[['Verified ad views', String(sessions.count ?? 0)], ['Available USD', money(balance.available)], ['Pending USD', money(balance.pending)], ['Lifetime paid USD', money(balance.paid)]]}/>
+    </section>
+    <form class="stack card" method="post"><h2>Edit profile</h2>
+      <label>Display name<input name="display_name" maxlength={80} value={profile.display_name}/></label>
+      <label>Verified country code<input name="country" maxlength={2} pattern="[A-Z]{2}" value={profile.country ?? ''}/></label>
+      <label>Account status<select name="status" disabled={Boolean(admin)}>{['active','suspended','archived'].map(status => <option value={status} selected={status === profile.status}>{label(status)}</option>)}</select></label>
+      {!admin && <p>Archiving blocks access and keeps the account’s financial history. Select Active to restore access.</p>}
+      <button>Save profile</button>
+    </form>
+    <h2>Recent withdrawals</h2><Records fields={['Date','USD','Status','Payout details','Cleanup']} rows={requireData(requests).map(row => [
+      date(row.created_at), money(row.cents), row.status,
+      row.status === 'approved' ? <form method="post" action="/admin/withdrawals/destination"><input type="hidden" name="id" value={row.id}/><button>View payout details and image</button></form> : '—',
+      ['approved','pending'].includes(row.status) ? <details><summary>Remove payout details</summary>
+        <p>This rejects the withdrawal, returns the reserved balance, and permanently removes its bank details and image.</p>
+        <form method="post" action="/admin/withdrawals/review"><input type="hidden" name="id" value={row.id}/><input type="hidden" name="return_user" value={id}/><button name="status" value="rejected">Reject and delete payout details</button></form>
+      </details> : 'Closed'
+    ])}/>
+  </>);
+}));
+
+for (const [route, action] of [['flag','review_flag']]) {
   app.post('/admin/users/' + route, adminRoute(async (c, m) => {
     const form = await c.req.formData();
     const target = field(form, 'id');
@@ -421,12 +467,26 @@ app.post('/admin/users/country', adminRoute(async (c, m) => {
   return c.redirect('/admin/users', 303);
 }));
 
+app.post('/admin/users/:id', adminRoute(async (c, m) => {
+  const id = c.req.param('id') ?? '';
+  const form = await c.req.formData();
+  const name = field(form, 'display_name');
+  const country = field(form, 'country');
+  let status = field(form, 'status');
+  if (!isUuid(id) || name.length > 80 || (country && !/^[A-Z]{2}$/.test(country))) return c.text('Check the name and country code.', 400);
+  if (!status) status = optionalData(await m.db.from('nepocore_profiles').select('status').eq('user_id', id).maybeSingle())?.status ?? '';
+  if (!['active','suspended','archived'].includes(status)) return c.text('Choose a valid account status.',400);
+  const { error } = await m.db.rpc('nepocore_admin_edit_profile', { p_actor: m.user.id, p_user: id, p_name: name, p_country: country || null, p_status: status });
+  if (error) return c.text('The profile could not be saved. Check account status and admin permissions.', 409);
+  return c.redirect('/admin/users/' + id + '?saved=1', 303);
+}));
+
 app.get('/admin/withdrawals', adminRoute(async (c, m) => {
   const rows = requireData(await m.db.from('nepocore_withdrawals').select('id,user_id,cents,status,created_at,method_id').order('created_at', { ascending: false }).limit(100));
   const methods = rows.length ? requireData(await m.db.from('nepocore_withdrawal_methods').select('id,masked_label').in('id', rows.map(row => row.method_id))) : [];
   const masks = new Map(methods.map(row => [row.id, row.masked_label]));
   return adminPage(c, 'Withdrawals', <Records fields={['Requested','User','Amount','Destination','Status','Review']} rows={rows.map(row => [
-    date(row.created_at), row.user_id, money(row.cents), masks.get(row.method_id) ?? '—', row.status,
+    date(row.created_at), <a href={'/admin/users/' + row.user_id}>{row.user_id}</a>, money(row.cents), masks.get(row.method_id) ?? '—', row.status,
     ['pending','approved'].includes(row.status) ? <div class="admin-form">
       {row.status === 'approved' && <form method="post" action="/admin/withdrawals/destination"><input type="hidden" name="id" value={row.id}/><button>Show payout details</button></form>}
       <form class="stack" method="post" action="/admin/withdrawals/review"><input type="hidden" name="id" value={row.id}/>
@@ -447,6 +507,8 @@ app.post('/admin/withdrawals/review', adminRoute(async (c, m) => {
     || reference.length > 100 || note.length > 500) return c.text('Check the review details.', 400);
   const { error } = await m.db.rpc('nepocore_review_withdrawal', { p_actor: m.user.id, p_id: id, p_status: status, p_reference: reference, p_note: note });
   if (error) return c.text('The withdrawal review could not be recorded. Refresh the queue and check its status.', 409);
+  const returnUser = field(form, 'return_user');
+  if (isUuid(returnUser)) return c.redirect('/admin/users/' + returnUser, 303);
   return c.redirect('/admin/withdrawals', 303);
 }));
 app.post('/admin/withdrawals/destination', adminRoute(async (c, m) => {
