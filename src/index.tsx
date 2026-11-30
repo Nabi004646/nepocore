@@ -57,11 +57,48 @@ for (const [path, [title, copy]] of Object.entries(policies)) {
   </div></>));
 }
 
+function googleConfigured(c: AppContext) {
+  return Boolean(c.env.SUPABASE_URL && c.env.SUPABASE_PUBLISHABLE_KEY && c.env.SUPABASE_SECRET_KEY);
+}
+
+app.get('/auth/google', async c => {
+  const client = auth(c);
+  if (!client || !googleConfigured(c)) return authForm(c, false, 'Google sign-in is currently unavailable.');
+  const { data, error } = await client.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: c.env.SITE_ORIGIN + '/auth/google/callback', skipBrowserRedirect: true }
+  });
+  if (error || !data.url) return authForm(c, false, 'Google sign-in could not start.');
+  return c.redirect(data.url, 303);
+});
+
+app.get('/auth/google/callback', async c => {
+  c.header('Referrer-Policy', 'no-referrer');
+  const client = auth(c);
+  const code = c.req.query('code');
+  if (!client || !code || !googleConfigured(c)) return authForm(c, false, 'Google sign-in was not completed.');
+  const { data, error } = await client.auth.exchangeCodeForSession(code);
+  if (error || !data.user?.email_confirmed_at || data.user.app_metadata.provider !== 'google' && !data.user.identities?.some(identity => identity.provider === 'google')) {
+    await client.auth.signOut({ scope: 'local' });
+    return authForm(c, false, 'Google sign-in could not be verified.');
+  }
+  const db = database(c.env);
+  for (const table of ['nepocore_profiles', 'nepocore_wallet_accounts']) {
+    const result = await db.from(table).upsert({ user_id: data.user.id }, { onConflict: 'user_id', ignoreDuplicates: true });
+    if (result.error) {
+      await client.auth.signOut({ scope: 'local' });
+      return authForm(c, false, 'Account setup could not finish. Please try again.');
+    }
+  }
+  return c.redirect('/dashboard', 303);
+});
+
 function authForm(c: AppContext, signup: boolean, message?: string) {
   const title = signup ? 'Create your account' : 'Log in';
   const enabled = accountAccessConfigured(c.env);
   return page(c, title, <><h1>{title}</h1>
     {message && <p class="notice" role="status">{message}</p>}
+    <p>{googleConfigured(c) ? <a class="button" href="/auth/google">Continue with Google</a> : <button disabled>Google sign-in unavailable</button>}</p>
     {enabled ? <form method="post" class="stack card" action={signup ? '/signup' : '/login'}>
       <label>Email<input type="email" name="email" required maxlength={254} autocomplete="email"/></label>
       <label>Password<input type="password" name="password" required minlength={signup ? 12 : undefined} maxlength={72} autocomplete={signup ? 'new-password' : 'current-password'}/></label>
@@ -320,13 +357,18 @@ app.get('/admin/campaigns', adminRoute(async (c, m) => {
 }));
 app.get('/admin/users', adminRoute(async (c, m) => {
   const q = (c.req.query('q') ?? '').trim().slice(0, 80);
-  let profiles = m.db.from('nepocore_profiles').select('user_id,display_name,country,status').order('created_at', { ascending: false }).limit(50);
+  const status = c.req.query('status') || '';
+  const pageNumber = Math.min(100000, Math.max(1, Number.parseInt(c.req.query('page') || '1', 10) || 1));
+  const pageSize = 25;
+  const pageLink = (n: number) => '/admin/users?' + new URLSearchParams({ q, status, page: String(n) }).toString();
+  let profiles = m.db.from('nepocore_profiles').select('user_id,display_name,country,status').order('created_at', { ascending: false }).order('user_id').range((pageNumber - 1) * pageSize, pageNumber * pageSize);
+  if (status === 'active' || status === 'suspended') profiles = profiles.eq('status', status);
   if (q) profiles = isUuid(q) ? profiles.eq('user_id', q) : profiles.ilike('display_name', '%' + q.replace(/[\\%_*]/g, '') + '%');
   const [users, flags] = await Promise.all([profiles, m.db.from('nepocore_fraud_flags').select('id,user_id,reason,severity').is('reviewed_at', null).limit(50)]);
-  return adminPage(c, 'Users', <><form class="stack card" method="get"><label>Search by display name or user ID<input name="q" value={q}/></label><button>Search</button></form>
-    <Records fields={['ID','Name','Country','Status','Action','Country verification']} rows={requireData(users).map(row => [
+  return adminPage(c, 'Users', <><form class="stack card" method="get"><label>Search by display name or user ID<input name="q" value={q}/></label><label>Account status<select name="status"><option value="">All accounts</option><option value="active" selected={status === 'active'}>Active</option><option value="suspended" selected={status === 'suspended'}>Suspended</option></select></label><button>Find users</button><a href="/admin/users">Clear filters</a></form>
+    <Records fields={['ID','Name','Country','Status','Action','Country verification']} rows={requireData(users).slice(0, pageSize).map(row => [
       row.user_id,row.display_name,row.country ?? '—',row.status,<form method="post" action="/admin/users/status"><input type="hidden" name="id" value={row.user_id}/><input type="hidden" name="status" value={row.status === 'active' ? 'suspended' : 'active'}/><button>{row.status === 'active' ? 'Suspend' : 'Restore'}</button></form>,<form class="stack" method="post" action="/admin/users/country"><input type="hidden" name="id" value={row.user_id}/><label>Verified country<input name="country" pattern="[A-Z]{2}" maxlength={2} required/></label><button>Save country</button></form>
-    ])}/><h2>Open fraud flags</h2><Records fields={['User','Reason','Severity','Review']} rows={requireData(flags).map(row => [
+     ])}/><nav class="page-actions" aria-label="User list pages">{pageNumber > 1 && <a href={pageLink(pageNumber - 1)}>Previous</a>}<span>Page {pageNumber}</span>{requireData(users).length > pageSize && <a href={pageLink(pageNumber + 1)}>Next</a>}</nav><h2>Open fraud flags</h2><Records fields={['User','Reason','Severity','Review']} rows={requireData(flags).map(row => [
       row.user_id,row.reason,row.severity,<form method="post" action="/admin/users/flag"><input type="hidden" name="id" value={row.id}/><button>Mark reviewed</button></form>
     ])}/></>);
 }));
