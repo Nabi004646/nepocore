@@ -35,9 +35,9 @@ export function Layout(props: { title: string; name: string; path: string; membe
   const active = (href: string) => props.path === href || (href === '/ads' && props.path.startsWith('/ads/'))
     || (href === '/wallet' && ['/withdraw', '/transactions'].includes(props.path));
   return <html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
-    <meta name="theme-color" content="#121925"/>
-    <title>{props.title} | {props.name}</title><link rel="stylesheet" href="/layout.css"/></head>
-    <body><a href="#main" class="skip">Skip to content</a>
+    <meta name="theme-color" content="#0b0d0b"/>
+    <title>{props.title} | {props.name}</title><link rel="stylesheet" href="/layout.css?v=field-green"/></head>
+    <body class={props.path === '/' ? 'home' : undefined}><a href="#main" class="skip">Skip to content</a>
     <header class="site-header"><div class="frame top"><a class="brand" href={props.member ? '/dashboard' : '/'}><span aria-hidden="true" class="mark"/>{props.name}</a>
       {props.member
         ? <div class="header-links"><a class="balance" href="/wallet">{props.available === undefined ? 'Wallet' : money(props.available)}</a><a href="/profile">Profile</a></div>
@@ -61,19 +61,27 @@ export function Layout(props: { title: string; name: string; path: string; membe
 
 export function Hero() {
   return <>
-    <section class="reward-cover">
-      <div><h1>Rewards for<br/>verified views.</h1>
-        <p>Choose an eligible ad to watch. Once the provider confirms your view, you can track the reward in your wallet.</p>
-        <a class="text-link" href="#how-it-works">How rewards work <span aria-hidden="true">↓</span></a>
+    <section class="home-opening" aria-labelledby="home-title">
+      <div class="home-title"><h1 id="home-title">Watch an ad.<br/><em>Track the reward.</em></h1></div>
+      <div class="home-opening-copy">
+        <p>Nepocore credits eligible ad views after the provider confirms them. Campaigns and withdrawal options depend on your country.</p>
+        <div class="home-actions"><a class="button" href="#how-it-works">See how it works <span aria-hidden="true">↓</span></a><a href="/reward-policy">Reward policy</a></div>
       </div>
-      <img src="/rewards-player.webp" width="960" height="640" alt="" fetchpriority="high"/>
+    </section>
+    <section class="home-status" aria-labelledby="status-title">
+      <h2 id="status-title">What your wallet shows</h2>
+      <dl>
+        <div><dt>Pending</dt><dd>A reward is still under review.</dd></div>
+        <div><dt>Available</dt><dd>Funds you can request when a payout option is open to you.</dd></div>
+        <div><dt>Paid</dt><dd>A completed withdrawal recorded in your history.</dd></div>
+      </dl>
     </section>
     <section id="how-it-works" class="reward-guide">
       <h2>From ad to wallet</h2>
       <ol>
-        <li><div><h3>Choose a campaign</h3><p>Availability depends on your country. Check the viewing requirements before you begin.</p></div><a href="/advertising-policy">Ad policy</a></li>
-        <li><div><h3>Complete the view</h3><p>The ad provider reviews your completed view before a reward can be credited.</p></div></li>
-        <li><div><h3>Track your rewards</h3><p>Your wallet separates pending rewards from the balance available to withdraw.</p></div><a href="/reward-policy">Reward policy</a></li>
+        <li><div><h3>Choose a campaign</h3><p>Check which ads are available and what each one requires.</p></div><a href="/advertising-policy">Ad policy</a></li>
+        <li><div><h3>Complete the view</h3><p>The provider checks the view against the campaign rules.</p></div></li>
+        <li><div><h3>Track your rewards</h3><p>See credited rewards and withdrawal requests in your wallet.</p></div></li>
       </ol>
     </section>
     <section class="reward-guide"><h2>Questions</h2><div class="question-panel">
