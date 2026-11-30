@@ -2,6 +2,17 @@ const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: '
 
 export const money = (cents: number) => currency.format(cents / 100);
 
+// Ten points represent one stored USD cent.
+export const pointsPerCent = 10;
+const pointsFormat = new Intl.NumberFormat('en-US');
+export const points = (cents: number) => pointsFormat.format(cents * pointsPerCent) + ' pts';
+
+export function parsePoints(value: string) {
+  if (!/^\d{1,11}$/.test(value)) return null;
+  const cents = Number(value) / pointsPerCent;
+  return Number.isInteger(cents) && cents > 0 && cents <= 2147483647 ? cents : null;
+}
+
 export function parseCents(value: string) {
   if (!/^\d{1,8}(\.\d{1,2})?$/.test(value)) return null;
   const [whole, fraction = ''] = value.split('.');
