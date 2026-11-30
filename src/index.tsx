@@ -9,7 +9,7 @@ import { auth, database, getMember, hasAdminAccess, optionalData, requireData } 
 import type { AppContext, AppEnv } from './backend.ts';
 import { seal, unseal } from './crypto.ts';
 import { isUuid, money, parseCents } from './money.ts';
-import { Empty, Hero, Layout, policies, Records, Stats } from './views.tsx';
+import { Empty, Hero, Layout, policies, publicPaths, Records, Stats } from './views.tsx';
 
 const app = new Hono<AppEnv>();
 type Member = NonNullable<Awaited<ReturnType<typeof getMember>>>;
@@ -19,7 +19,7 @@ const date = (value: string) => new Date(value).toISOString().slice(0, 10);
 const label = (value: string) => value.replaceAll('_', ' ');
 
 function page(c: AppContext, title: string, children: Child, member = false, available?: number) {
-  return c.html(<Layout title={title} name={c.env?.SITE_NAME || 'Nepocore'} path={c.req.path} member={member} available={available}>{children}</Layout>);
+  return c.html(<Layout title={title} name={c.env?.SITE_NAME || 'Nepocore'} path={c.req.path} origin={c.env?.SITE_ORIGIN || 'https://nepocore.com'} member={member} available={available}>{children}</Layout>);
 }
 
 async function wallet(m: Member): Promise<Balances> {
@@ -29,6 +29,7 @@ async function wallet(m: Member): Promise<Balances> {
 app.use('*', async (c, next) => {
   c.header('Cache-Control', 'no-store');
   c.header('X-Content-Type-Options', 'nosniff');
+  if (/^\/(admin|auth|dashboard|login|signup|wallet|withdraw|transactions|profile|ads)(\/|$)/.test(c.req.path)) c.header('X-Robots-Tag', 'noindex, nofollow');
   c.header('Referrer-Policy', 'strict-origin-when-cross-origin');
   c.header('X-Frame-Options', 'DENY');
   c.header('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
@@ -57,6 +58,40 @@ app.get(campaignImagePath, c => c.body(Uint8Array.from(atob(campaignImageBase64)
   'Content-Type': 'image/webp',
   'Cache-Control': 'public, max-age=31536000, immutable'
 }));
+
+app.get('/robots.txt', c => c.text([
+  'User-agent: *',
+  'Disallow: /webhooks/',
+  'Sitemap: ' + c.env.SITE_ORIGIN + '/sitemap.xml',
+  ''
+].join('\n'), 200, { 'Cache-Control': 'public, max-age=300' }));
+
+app.get('/sitemap.xml', c => c.body(
+  '<?xml version="1.0" encoding="UTF-8"?>\n' +
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
+  publicPaths.map(path => '<url><loc>' + c.env.SITE_ORIGIN + path + '</loc></url>').join('') +
+  '</urlset>',
+  200, { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=300' }
+));
+
+app.get('/llms.txt', c => {
+  const base = c.env.SITE_ORIGIN;
+  return c.text([
+    '# Nepocore Rewards',
+    '',
+    '> Nepocore Rewards is free to join and is designed for earning USD rewards by watching eligible ads. Campaigns are coming soon.',
+    '',
+    'Ad providers must verify eligible views. The wallet shows pending, available and paid statuses. Campaign availability, review times and withdrawal options vary by country.',
+    '',
+    '## Public information',
+    '',
+    '- [How it works](' + base + '/#how-it-works): Campaign eligibility, verification and tracking.',
+    '- [Wallet status guide](' + base + '/#wallet-guide): Pending, available and paid balances.',
+    ...Object.entries(policies).map(([path, [title, description]]) => '- [' + title + '](' + base + '/' + path + '): ' + description),
+    ''
+  ].join('\n'), 200, { 'Cache-Control': 'public, max-age=300' });
+});
+app.get('/llm.txt', c => c.redirect('/llms.txt', 301));
 
 app.get('/', c => page(c, 'Watch ads and track rewards', <Hero accountOpen={googleConfigured(c) || accountAccessConfigured(c.env)}/>));
 for (const [path, [title, copy]] of Object.entries(policies)) {
