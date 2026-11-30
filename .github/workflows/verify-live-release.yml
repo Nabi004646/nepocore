@@ -49,4 +49,15 @@ jobs:
           else:
               raise SystemExit('Published tool assets did not match this build within the deployment window')
           PY
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as pw:
+              browser = pw.chromium.launch()
+              mobile = browser.new_page(viewport={'width': 360, 'height': 780}, is_mobile=True, has_touch=True)
+              for route in ['/', '/tools/', '/worksheets/', '/tools/swim-pace/']:
+                  response = mobile.goto('https://nepocore.com'+route,wait_until='domcontentloaded',timeout=60000)
+                  print('Live page', mobile.url, response.status, response.headers.get('content-type'), response.headers.get('cf-mitigated'), flush=True)
+                  print('Title', mobile.title(), 'forms', mobile.locator('form').count(), 'body', mobile.locator('body').inner_text()[:220], flush=True)
+              browser.close()
+          PY
           python scripts/check-tool-experience.py --origin https://nepocore.com
