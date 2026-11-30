@@ -446,3 +446,56 @@ tbody tr:hover { background: #202a30 }
 .hero { background: linear-gradient(135deg, #151b1c, #11151b 62%, #141b18) }
 .hero-media { background: #0d1113 }
 .reward-cover img { box-shadow: 0 18px 48px rgb(0 0 0 / 42%), 0 0 0 1px rgb(160 224 177 / 8%) }
+
+.home {
+  --bg: #0b0d0b;
+  --line: #30382d;
+  --green: #bceca5;
+  background: var(--bg);
+}
+.home .site-header { background: #0b0d0b; box-shadow: none }
+.home .mark { background: var(--green); border-color: transparent; animation: none }
+.home .portal-rail a[aria-current] { background: #243423 }
+.home-opening {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(15rem, .8fr);
+  align-items: end;
+  gap: clamp(1.5rem, 5vw, 5rem);
+  padding: clamp(1.7rem, 6vw, 6rem) 0 clamp(2rem, 5vw, 4.2rem);
+}
+.home-opening h1 {
+  margin: 0;
+  font-size: clamp(3rem, 7vw, 7rem);
+  font-weight: 780;
+  letter-spacing: -.078em;
+  line-height: .97;
+}
+.home-opening-copy p { margin: 0 0 1.3rem; max-width: 32ch; line-height: 1.65 }
+.home-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .8rem 1.1rem }
+.home-actions > a:not(.button) { text-decoration: underline; text-underline-offset: .24em }
+.home .button { background: var(--green); color: #111a0e; box-shadow: none }
+.home .button:hover { background: #d5f7c5; box-shadow: 0 4px 16px rgb(162 220 131 / 18%) }
+.home-status {
+  padding: clamp(1.2rem, 3vw, 2.3rem);
+  color: #172112;
+  background: #bceca5;
+  border-radius: .4rem;
+}
+.home-status h2 { margin: 0 0 1.1rem; font-size: 1.15rem }
+.home-status dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin: 0 }
+.home-status dl > div { border-top: 1px solid rgb(23 33 18 / 29%); padding-top: .75rem }
+.home-status dt { font-size: clamp(1.3rem, 2.8vw, 2.2rem); font-weight: 740; letter-spacing: -.05em }
+.home-status dd { margin: .15rem 0 0; max-width: 30ch; line-height: 1.42 }
+.home-status + .reward-guide { margin-top: .55rem }
+.home .reward-guide h2 { font-family: inherit; font-weight: 700 }
+@media (min-width: 47.01rem) {
+  .home .site-workspace { display: block }
+  .home .portal-rail { display: none }
+}
+@media (max-width: 47rem) {
+  .home-opening { grid-template-columns: minmax(0, 1fr) }
+}
+@media (max-width: 36rem) {
+  .home-status dl { grid-template-columns: 1fr; gap: .65rem }
+  .home-status dl > div { display: grid; grid-template-columns: 5.6rem 1fr; gap: .55rem; align-items: baseline }
+}
