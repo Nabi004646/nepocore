@@ -50,7 +50,7 @@ function accountAccessConfigured(env: AppContext['env']) {
   return Boolean(env.SUPABASE_URL && env.SUPABASE_PUBLISHABLE_KEY && env.SUPABASE_SECRET_KEY && env.TURNSTILE_SITE_KEY);
 }
 
-app.get('/', c => page(c, 'Watch ads and track rewards', <Hero accountOpen={accountAccessConfigured(c.env)}/>));
+app.get('/', c => page(c, 'Watch ads and track rewards', <Hero accountOpen={googleConfigured(c) || accountAccessConfigured(c.env)}/>));
 for (const [path, [title, copy]] of Object.entries(policies)) {
   app.get('/' + path, c => page(c, title, <><h1>{title}</h1><div class="card"><p>{copy}</p>
     {path === 'contact' && (c.env.CONTACT_EMAIL ? <a href={'mailto:' + c.env.CONTACT_EMAIL}>{c.env.CONTACT_EMAIL}</a> : <p>Support contact will be listed before launch.</p>)}
@@ -58,7 +58,7 @@ for (const [path, [title, copy]] of Object.entries(policies)) {
 }
 
 function googleConfigured(c: AppContext) {
-  return Boolean(c.env.SUPABASE_URL && c.env.SUPABASE_PUBLISHABLE_KEY && c.env.SUPABASE_SECRET_KEY);
+  return Boolean(c.env.SUPABASE_URL && c.env.SUPABASE_PUBLISHABLE_KEY);
 }
 
 app.get('/auth/google', async c => {
@@ -82,30 +82,31 @@ app.get('/auth/google/callback', async c => {
     await client.auth.signOut({ scope: 'local' });
     return authForm(c, false, 'Google sign-in could not be verified.');
   }
-  const db = database(c.env);
-  for (const table of ['nepocore_profiles', 'nepocore_wallet_accounts']) {
-    const result = await db.from(table).upsert({ user_id: data.user.id }, { onConflict: 'user_id', ignoreDuplicates: true });
-    if (result.error) {
-      await client.auth.signOut({ scope: 'local' });
-      return authForm(c, false, 'Account setup could not finish. Please try again.');
-    }
-  }
   return c.redirect('/dashboard', 303);
 });
 
-function authForm(c: AppContext, signup: boolean, message?: string) {
+async function authForm(c: AppContext, signup: boolean, message?: string) {
   const title = signup ? 'Create your account' : 'Log in';
   const enabled = accountAccessConfigured(c.env);
+  let googleReady = false;
+  if (googleConfigured(c)) {
+    try {
+      const settings = await fetch(c.env.SUPABASE_URL + '/auth/v1/settings', {
+        headers: { apikey: c.env.SUPABASE_PUBLISHABLE_KEY! }, signal: AbortSignal.timeout(4000)
+      });
+      if (settings.ok) googleReady = (await settings.json<{ external?: { google?: boolean } }>()).external?.google === true;
+    } catch { /* Other sign-in methods can still be shown. */ }
+  }
   return page(c, title, <><h1>{title}</h1>
     {message && <p class="notice" role="status">{message}</p>}
-    <p>{googleConfigured(c) ? <a class="button" href="/auth/google">Continue with Google</a> : <button disabled>Google sign-in unavailable</button>}</p>
+    <p>{googleReady ? <a class="button" href="/auth/google">Continue with Google</a> : <button disabled>Google sign-in unavailable</button>}</p>
     {enabled ? <form method="post" class="stack card" action={signup ? '/signup' : '/login'}>
       <label>Email<input type="email" name="email" required maxlength={254} autocomplete="email"/></label>
       <label>Password<input type="password" name="password" required minlength={signup ? 12 : undefined} maxlength={72} autocomplete={signup ? 'new-password' : 'current-password'}/></label>
       <div class="cf-turnstile" data-sitekey={c.env.TURNSTILE_SITE_KEY}></div>
       <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
       <button>{title}</button></form>
-      : <Empty title="Account access is paused" detail="Registration and sign-in open once account verification is configured."/>}</>);
+      : googleReady ? <p>After sign-in, your dashboard will show its current status.</p> : <Empty title="Account access is paused" detail="Registration and sign-in open once account verification is configured."/>}</>);
 }
 
 for (const signup of [false, true]) {
@@ -163,6 +164,18 @@ app.post('/logout', async c => {
 
 function memberRoute(handler: (c: AppContext, m: Member) => Response | Promise<Response>) {
   return async (c: AppContext) => {
+    if (!c.req.path.startsWith('/admin')) {
+      const verified = await auth(c)?.auth.getUser();
+      if (!verified?.data.user?.email_confirmed_at) return c.redirect('/login', 303);
+      return page(c, 'Dashboard is paused', <><h1>Dashboard is paused</h1>
+        <p>You are signed in. Ads, wallet activity and withdrawals are paused.</p>
+        <form method="post" action="/logout"><button>Sign out</button></form></>);
+    }
+    if (!c.env.SUPABASE_SECRET_KEY) {
+      const verified = await auth(c)?.auth.getUser();
+      if (!verified?.data.user) return c.redirect('/login', 303);
+      return c.text('Admin access is awaiting server configuration.', 503);
+    }
     const m = await getMember(c);
     if (!m) return c.redirect('/login', 303);
     if (m.profile.status !== 'active') return page(c, 'Account restricted', <><h1>Account restricted</h1><p>Contact support for help with this account.</p><form method="post" action="/logout"><button>Sign out</button></form></>, true);
