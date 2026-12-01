@@ -9,7 +9,7 @@ const memberLinks = [
 ];
 const mobileMemberLinks = memberLinks.slice(1).map(([href, name, icon]) => [href, href === '/ads' ? 'Earn' : name, icon]);
 const publicLinks = [
-  ['/', 'Overview', 'home'], ['/#how-it-works', 'How it works', 'check'],
+  ['/', 'Overview', 'home'], ['/how-rewards-work', 'How it works', 'check'],
   ['/reward-policy', 'Rewards', 'wallet'], ['/contact', 'Help', 'help']
 ];
 const accountTabs = [
@@ -25,7 +25,10 @@ export const policies = {
 
 export const searchTitle = 'Earn Money Watching Ads | Nepocore Rewards';
 export const searchDescription = 'Nepocore Rewards is free to join. Earn money by watching eligible ads once campaigns launch. Track verified rewards in points and check payout availability by country.';
-export const publicPaths = ['/', ...Object.keys(policies).map(path => '/' + path)];
+export const rewardsGuidePath = '/how-rewards-work';
+export const rewardsGuideTitle = 'How Rewards Work';
+export const rewardsGuideDescription = 'Learn how Nepocore verifies ad views, converts points to USD, and handles withdrawals. Check campaign and payout availability.';
+export const publicPaths = ['/', rewardsGuidePath, ...Object.keys(policies).map(path => '/' + path)];
 
 const authPaths = ['/login', '/signup', '/auth/confirm', '/admin/mfa', '/admin/mfa/enroll', '/admin/mfa/verify'];
 
@@ -37,12 +40,12 @@ export function Layout(props: { title: string; name: string; origin: string; pat
   const home = props.path === '/';
   const indexable = publicPaths.includes(props.path);
   const title = home ? searchTitle : props.title + ' | ' + props.name;
-  const description = home ? searchDescription : policies[props.path.slice(1) as keyof typeof policies]?.[1];
+  const description = home ? searchDescription : props.path === rewardsGuidePath ? rewardsGuideDescription : policies[props.path.slice(1) as keyof typeof policies]?.[1];
   const canonical = props.origin + props.path;
   const image = props.origin + campaignImagePath;
   const auth = authPaths.includes(props.path);
   const policy = Object.keys(policies).includes(props.path.slice(1));
-  const layout = auth ? 'auth' : policy ? 'policy' : props.path === '/' ? 'home' : 'standard';
+  const layout = auth ? 'auth' : policy || props.path === rewardsGuidePath ? 'policy' : props.path === '/' ? 'home' : 'standard';
   const links = props.member ? memberLinks : publicLinks;
   const showAccountTabs = props.member && accountTabs.some(([href]) => props.path === href);
   const active = (href: string) => props.path === href || (href === '/ads' && props.path.startsWith('/ads/'))
@@ -83,7 +86,7 @@ export function Layout(props: { title: string; name: string; origin: string; pat
     {props.path === '/' ? <header class="site-header rewards-header"><div class="frame top">
       <a class="brand" href="/"><span aria-hidden="true" class="mark"/>{props.name} Rewards</a>
       <nav aria-label="Main navigation">
-        <a href="#how-it-works">How it works</a>
+        <a href={rewardsGuidePath}>How it works</a>
         <a href="#wallet-guide">Wallet</a>
         <a href="/contact">Help</a>
       </nav>
@@ -109,7 +112,7 @@ export function Layout(props: { title: string; name: string; origin: string; pat
     </div>
     <footer class="frame site-footer portal-footer">
       <a class="brand footer-brand" href="/"><span aria-hidden="true" class="mark"/>{props.name}</a>
-      <nav aria-label="Site information">{Object.entries(policies).map(([path,[title]]) => <a href={'/'+path} aria-current={props.path === '/'+path ? 'page' : undefined}>{title}</a>)}</nav>
+      <nav aria-label="Site information"><a href={rewardsGuidePath} aria-current={props.path === rewardsGuidePath ? 'page' : undefined}>{rewardsGuideTitle}</a>{Object.entries(policies).map(([path,[title]]) => <a href={'/'+path} aria-current={props.path === '/'+path ? 'page' : undefined}>{title}</a>)}</nav>
     </footer></body>
   </html>;
 }
@@ -122,7 +125,7 @@ export function Hero({ accountOpen }: { accountOpen: boolean }) {
         <p>Join Nepocore Rewards for free. Once campaigns launch, you can earn points for verified views of eligible ads. Payout options vary by country.</p>
         <div class="rewards-actions">
           {accountOpen && <a class="button" href="/signup">Create an account</a>}
-          <a class={accountOpen ? 'text-link' : 'button'} href="#how-it-works">See how rewards work <span aria-hidden="true">↓</span></a>
+          <a class={accountOpen ? 'text-link' : 'button'} href={rewardsGuidePath}>See how rewards work <span aria-hidden="true">↗</span></a>
         </div>
         <p class="rewards-status"><span aria-hidden="true"/>Ad campaigns are coming soon.</p>
       </div>
@@ -161,6 +164,37 @@ export function Hero({ accountOpen }: { accountOpen: boolean }) {
       <details><summary>When can I withdraw?</summary><p>You can request a withdrawal from your available balance when an eligible payout option is offered.</p></details>
       <a class="text-link" href="/contact">Contact support <span aria-hidden="true">↗</span></a>
     </div></section>
+  </>;
+}
+
+export function RewardsGuide() {
+  return <>
+    <h1>How rewards work</h1>
+    <p>Join Nepocore Rewards for free. When eligible ads become available, you can earn points for views that the ad provider verifies.</p>
+    <div class="page-actions"><a class="button" href="/ads">Check ad availability</a><a class="tile-link" href="/reward-policy">Read the reward policy</a></div>
+    <section class="card">
+      <h2>How do I earn points?</h2>
+      <ol>
+        <li>Open Watch Ads to check for campaigns available in your country.</li>
+        <li>Read the campaign’s viewing requirements and complete an eligible view.</li>
+        <li>Check your wallet for the reward and its verification status.</li>
+      </ol>
+      <p>Ad campaigns are coming soon. Review the <a class="tile-link" href="/advertising-policy">advertising policy</a> for eligibility rules.</p>
+    </section>
+    <section class="card">
+      <h2>What are Nepocore points worth?</h2>
+      <p><strong>1,000 points = $1 USD.</strong> For example, 2,500 points equal $2.50 USD and 5,000 points equal $5 USD.</p>
+      <dl>
+        <dt>Pending</dt><dd>The reward is under review.</dd>
+        <dt>Available</dt><dd>The points count toward your withdrawal balance.</dd>
+        <dt>Reversed</dt><dd>The provider reversed the reward and the points are unavailable.</dd>
+      </dl>
+    </section>
+    <section class="card">
+      <h2>How do withdrawals work?</h2>
+      <p>Open Withdraw to see the current minimum and the payout methods available to your account. Availability depends on your verified country. Activity shows each request’s status and dates.</p>
+      <p>A payout is marked paid when Nepocore records the completed transfer. For help with a withdrawal, share its reference ID through <a class="tile-link" href="/contact">Contact</a>.</p>
+    </section>
   </>;
 }
 

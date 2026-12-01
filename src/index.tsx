@@ -10,7 +10,7 @@ import { auth, database, getMember, hasAdminAccess, optionalData, requireData } 
 import type { AppContext, AppEnv } from './backend.ts';
 import { seal, unseal } from './crypto.ts';
 import { isUuid, money, parseCents, parsePoints, points, pointsPerCent } from './money.ts';
-import { BalanceCard, Empty, Hero, Layout, policies, publicPaths, Records, Stats } from './views.tsx';
+import { BalanceCard, Empty, Hero, Layout, policies, publicPaths, Records, RewardsGuide, rewardsGuidePath, rewardsGuideTitle, Stats } from './views.tsx';
 
 const app = new Hono<AppEnv>();
 type Member = NonNullable<Awaited<ReturnType<typeof getMember>>>;
@@ -89,7 +89,7 @@ app.get('/llms.txt', c => {
     '',
     '## Public information',
     '',
-    '- [How it works](' + base + '/#how-it-works): Campaign eligibility, verification and tracking.',
+    '- [How Rewards Work](' + base + rewardsGuidePath + '): Campaign eligibility, points conversion, wallet statuses and withdrawals.',
     '- [Wallet status guide](' + base + '/#wallet-guide): Pending, available and paid balances.',
     ...Object.entries(policies).map(([path, [title, description]]) => '- [' + title + '](' + base + '/' + path + '): ' + description),
     ''
@@ -97,6 +97,7 @@ app.get('/llms.txt', c => {
 });
 app.get('/llm.txt', c => c.redirect('/llms.txt', 301));
 
+app.get(rewardsGuidePath, c => page(c, rewardsGuideTitle, <RewardsGuide/>));
 app.get('/', c => page(c, 'Watch ads and track rewards', <Hero accountOpen={googleConfigured(c) || accountAccessConfigured(c.env)}/>));
 for (const [path, [title, copy]] of Object.entries(policies)) {
   app.get('/' + path, c => page(c, title, <><h1>{title}</h1><div class="card"><p>{copy}</p>
