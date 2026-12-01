@@ -78,8 +78,8 @@ export function Layout(props: { title: string; name: string; origin: string; pat
       inLanguage: 'en',
       publisher: { '@type': 'Organization', name: 'Nepocore Rewards', url: props.origin + '/' }
     }).replaceAll('<', '\\u003c'))}</script>}
-    <link rel="stylesheet" href="/layout.css?v=member-mobile-20261201"/></head>
-    <body class={props.path === '/' ? 'home' : undefined}><a href="#main" class="skip">Skip to content</a>
+    <link rel="stylesheet" href="/layout.css?v=admin-queue-20261201"/></head>
+    <body class={home ? 'home' : props.path === '/admin' || props.path.startsWith('/admin/') ? 'admin-ui' : undefined}><a href="#main" class="skip">Skip to content</a>
     {props.path === '/' ? <header class="site-header rewards-header"><div class="frame top">
       <a class="brand" href="/"><span aria-hidden="true" class="mark"/>{props.name} Rewards</a>
       <nav aria-label="Main navigation">
