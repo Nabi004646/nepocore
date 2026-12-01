@@ -610,3 +610,32 @@ html { scroll-padding-top: 4.75rem }
 @media (prefers-reduced-motion: no-preference) {
   .member-balance { animation: settle 280ms ease-out }
 }
+
+.admin-ui { --bg:#080c09; --panel:#111c14; --line:#2a4432; --text:#eef4ef; --muted:#aabbb0; --green:#a0e8ae; background:var(--bg) }
+.admin-ui .site-header, .admin-ui .portal-rail, .admin-ui .section-tabs { background:#101a13; border-color:var(--line) }
+.admin-ui .card, .admin-ui th { background:var(--panel); border-color:var(--line) }
+.admin-ui input, .admin-ui select, .admin-ui textarea { background:#0a130d; border-color:#45634d }
+.admin-ui button:not(.button-secondary) { background:#20603c; color:#fff }
+.admin-ui button:not(.button-secondary):hover { background:#26784a }
+.admin-ui .admin-nav a[aria-current], .admin-ui .section-tabs a[aria-current] { background:#20603c; color:#fff }
+.admin-overview-grid, .admin-queue { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.8rem; margin-bottom:1.15rem }
+.admin-count { display:grid; grid-template-columns:1fr auto; gap:.25rem .65rem; align-items:center }
+.admin-count span:first-child { grid-column:1/-1; color:var(--muted) }
+.admin-count strong { font-size:2rem; color:var(--green); font-variant-numeric:tabular-nums }
+.admin-ui .admin-count:hover { border-color:var(--green) }
+.admin-count[data-attention] strong { color:#efc36f }
+.admin-request header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.5rem }
+.admin-request header strong { color:var(--green); font-size:1.15rem }
+.admin-request dl { display:grid; grid-template-columns:auto minmax(0,1fr); gap:.3rem .85rem; font-size:.88rem }
+.admin-request dt { color:var(--muted) }
+.admin-request dd { margin:0; overflow-wrap:anywhere }
+.admin-request details { border-top:1px solid var(--line); padding-top:.55rem }
+.admin-request summary { color:var(--green); cursor:pointer; padding:.4rem 0 }
+.admin-request details form { margin:.65rem 0 0 }
+.payout-status { font-size:.78rem; font-weight:650; border-radius:.4rem; padding:.23rem .5rem; background:#223329 }
+.payout-status[data-status="pending"] { color:#f7d99e; background:#3b2d15 }
+.payout-status[data-status="paid"] { color:#b4ecc0; background:#193921 }
+.payout-status[data-status="rejected"] { color:#ffc0b8; background:#422420 }
+#fraud-flags { scroll-margin-top:1rem }
+@media (max-width:55rem) { .admin-queue { grid-template-columns:1fr } }
+@media (max-width:28rem) { .admin-overview-grid { grid-template-columns:1fr } }
