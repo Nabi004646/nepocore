@@ -8,15 +8,19 @@ const providers = [
 ];
 const limit = 256 * 1024;
 
-export function WithdrawalOptions({ balance, enabled = [], minimum }: {
-  balance: number; enabled?: string[]; minimum?: number;
+export function WithdrawalOptions({ balance, enabled = [], minimum, unavailable }: {
+  balance: number; enabled?: string[]; minimum?: number; unavailable?: string;
 }) {
-  return <><div class="payout-hero"><div><h1>Withdraw</h1><a class="tile-link" href="/transactions#withdrawal-history">Track withdrawals →</a></div><div class="payout-balance"><h2>Available balance</h2><strong>{points(balance)}</strong> <span>({money(balance)} USD)</span></div></div>
-    <p>1,000 points = $1 USD. Choose how to identify your payout destination. Upload a receiving QR or payment document (PNG or JPEG, up to 256 KB). Keep passwords, PINs and card security details out of uploads.</p>
-    <div class="withdrawal-choices">{['qr', 'details'].map(mode => <section class="card withdrawal-choice"><h2>{mode === 'qr' ? 'Upload your QR' : 'Enter account details'}</h2>
+  return <><div class="payout-hero"><div><h1>Withdraw</h1><a class="tile-link" href="/transactions#withdrawal-history">Track withdrawals</a></div><div class="payout-balance"><h2>Available balance</h2><strong>{points(balance)}</strong> <span>({money(balance)} USD)</span>{minimum !== undefined && <p>Minimum withdrawal: {points(minimum)}</p>}</div></div>
+    <p>Choose your payout method. QR uploads accept PNG and JPEG files up to 256 KB. Keep passwords, PINs and card security details out of uploads.</p>
+    <section class="card withdrawal-choice"><h2>Payout method</h2>
       {providers.map(provider => {
-        const ready = enabled.includes(provider.id) && minimum !== undefined && balance >= minimum;
+        const reason = unavailable
+          ?? (!enabled.includes(provider.id) || minimum === undefined ? 'This method is unavailable for your account country.'
+            : balance < minimum ? 'You need ' + points(minimum - balance) + ' more in your available balance.' : undefined);
         return <details name="withdraw-method"><summary><img width="72" height="32" alt="" src={provider.icon}/>{provider.name}</summary>
+          {reason ? <p>{reason}</p> : ['qr', 'details'].map(mode => <details name={provider.id + '-destination'}>
+            <summary>{mode === 'qr' ? 'Upload receiving QR' : 'Enter account details'}</summary>
           <form class="stack" method="post" action="/withdraw" enctype="multipart/form-data">
             <input type="hidden" name="key" value={crypto.randomUUID()}/><input type="hidden" name="mode" value={mode}/><input type="hidden" name="method" value={provider.id}/>
             {mode === 'details' && (provider.id === 'bank' ? <>
@@ -26,9 +30,11 @@ export function WithdrawalOptions({ balance, enabled = [], minimum }: {
             </> : <label>{provider.name} registered mobile number<input name="mobile" inputmode="numeric" pattern="9[0-9]{9}" maxlength={10} required/></label>)}
             <label>{mode === 'qr' ? 'Receiving QR image' : 'Supporting image (optional)'}<input type="file" name="attachment" accept="image/png,image/jpeg" required={mode === 'qr'}/></label>
             <label>Amount in points<input name="amount_points" type="number" min={(minimum ?? 1) * pointsPerCent} max={balance * pointsPerCent} step={pointsPerCent} required/></label>
-            <button disabled={!ready}>Request withdrawal</button>{!ready && <p>{enabled.includes(provider.id) && minimum ? 'Minimum available balance: ' + points(minimum) : 'This payout method is awaiting activation.'}</p>}
-          </form></details>;
-      })}</section>)}</div></>;
+            <button>Request withdrawal</button>
+          </form></details>)}
+        </details>;
+      })}
+    </section></>;
 }
 
 function base64(bytes: Uint8Array) {

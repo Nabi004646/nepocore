@@ -56,7 +56,7 @@ export function WithdrawalTracker({ requests, selected }: {
         {request.destination && <><dt>Destination</dt><dd>{request.destination}</dd></>}
         <dt>Request ID</dt><dd><code>{request.id}</code></dd>
       </dl>
-      <a class="tile-link" href="/contact">Contact support</a>
+      <a class="tile-link" href="/contact?topic=withdrawal">Contact support</a>
     </details>;
   })}</div>;
 }
