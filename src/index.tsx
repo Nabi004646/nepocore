@@ -507,13 +507,23 @@ function adminPage(c: AppContext, title: string, content: Child) {
   return page(c, title, <><div class="section-heading"><h1>{title}</h1><form method="post" action="/logout"><button class="button-secondary">Sign out</button></form></div>{adminNav(c.req.path)}{content}</>, true);
 }
 app.get('/admin', adminRoute(async (c, m) => {
-  const [users, withdrawals, campaigns] = await Promise.all([
-    m.db.from('nepocore_profiles').select('user_id', { head: true, count: 'exact' }),
-    m.db.from('nepocore_withdrawals').select('id', { head: true, count: 'exact' }).in('status', ['pending','approved']),
+  const [users, withdrawals, flags, campaigns] = await Promise.all([
+    m.db.from('nepocore_profiles').select('user_id', { head: true, count: 'exact' }).eq('status', 'active'),
+    m.db.from('nepocore_withdrawals').select('id', { head: true, count: 'exact' }).eq('status', 'pending'),
+    m.db.from('nepocore_fraud_flags').select('id', { head: true, count: 'exact' }).is('reviewed_at', null),
     m.db.from('nepocore_campaigns').select('id', { head: true, count: 'exact' }).eq('active', true)
   ]);
-  if (users.error || withdrawals.error || campaigns.error) throw new Error('Admin counts unavailable');
-  return adminPage(c, 'Admin overview', <Stats items={[['Users', String(users.count)], ['Open withdrawals', String(withdrawals.count)], ['Active campaigns', String(campaigns.count)]]}/>);
+  if ([users, withdrawals, flags, campaigns].some(result => result.error)) throw new Error('Admin counts unavailable');
+  const cards = [
+    { title: 'Withdrawals awaiting review', count: withdrawals.count, href: '/admin/withdrawals?status=pending', urgent: true },
+    { title: 'Open fraud flags', count: flags.count, href: '/admin/users#fraud-flags', urgent: true },
+    { title: 'Active members', count: users.count, href: '/admin/users?status=active' },
+    { title: 'Active campaigns', count: campaigns.count, href: '/admin/campaigns?status=active' }
+  ];
+  return adminPage(c, 'Admin overview', <div class="admin-overview-grid">
+    {cards.map(card => <a class="card admin-count" href={card.href} key={card.href} data-attention={card.urgent && Boolean(card.count) ? 'true' : undefined}>
+      <span>{card.title}</span><strong>{card.count ?? 0}</strong><span aria-hidden="true">↗</span></a>)}
+  </div>);
 }));
 app.get('/admin/providers', adminRoute(async (c, m) => {
   const rows = requireData(await m.db.from('nepocore_provider_configs').select('key,name,approval_reference,countries,formats,enabled').order('name'));
@@ -529,7 +539,9 @@ app.post('/admin/providers/pause', adminRoute(async (c, m) => {
   return c.redirect('/admin/providers', 303);
 }));
 app.get('/admin/campaigns', adminRoute(async (c, m) => {
-  const rows = requireData(await m.db.from('nepocore_campaigns').select('name,provider,format,reward_cents,active').limit(100));
+  let query = m.db.from('nepocore_campaigns').select('name,provider,format,reward_cents,active').limit(100);
+  if (c.req.query('status') === 'active') query = query.eq('active', true);
+  const rows = requireData(await query);
   return adminPage(c, 'Campaigns', <><p>Campaign creation opens after a provider and its video inventory are approved.</p><Records fields={['Campaign','Provider','Format','Reward','Status']} rows={rows.map(row => [row.name, row.provider, row.format, points(row.reward_cents), row.active ? 'Active' : 'Paused'])}/></>);
 }));
 app.get('/admin/users', adminRoute(async (c, m) => {
@@ -546,7 +558,7 @@ app.get('/admin/users', adminRoute(async (c, m) => {
     <Records fields={['User','Country','Status','Actions']} rows={requireData(users).slice(0, pageSize).map(row => [
       row.display_name || row.user_id, row.country ?? '—', row.status,
       <a class="tile-link" href={'/admin/users/' + row.user_id}>Manage user</a>
-     ])}/><nav class="page-actions" aria-label="User list pages">{pageNumber > 1 && <a href={pageLink(pageNumber - 1)}>Previous</a>}<span>Page {pageNumber}</span>{requireData(users).length > pageSize && <a href={pageLink(pageNumber + 1)}>Next</a>}</nav><h2>Open fraud flags</h2><Records fields={['User','Reason','Severity','Review']} rows={requireData(flags).map(row => [
+     ])}/><nav class="page-actions" aria-label="User list pages">{pageNumber > 1 && <a href={pageLink(pageNumber - 1)}>Previous</a>}<span>Page {pageNumber}</span>{requireData(users).length > pageSize && <a href={pageLink(pageNumber + 1)}>Next</a>}</nav><h2 id="fraud-flags">Open fraud flags</h2><Records fields={['User','Reason','Severity','Review']} rows={requireData(flags).map(row => [
       row.user_id,row.reason,row.severity,<form method="post" action="/admin/users/flag"><input type="hidden" name="id" value={row.id}/><button>Mark reviewed</button></form>
     ])}/></>);
 }));
@@ -629,20 +641,52 @@ app.post('/admin/users/:id', adminRoute(async (c, m) => {
 }));
 
 app.get('/admin/withdrawals', adminRoute(async (c, m) => {
-  const rows = requireData(await m.db.from('nepocore_withdrawals').select('id,user_id,cents,status,created_at,method_id').order('created_at', { ascending: false }).limit(100));
-  const methods = rows.length ? requireData(await m.db.from('nepocore_withdrawal_methods').select('id,masked_label').in('id', rows.map(row => row.method_id))) : [];
-  const masks = new Map(methods.map(row => [row.id, row.masked_label]));
-  return adminPage(c, 'Withdrawals', <Records fields={['Requested','User','Amount','Destination','Status','Review']} rows={rows.map(row => [
-    date(row.created_at), <a href={'/admin/users/' + row.user_id}>{row.user_id}</a>, money(row.cents), masks.get(row.method_id) ?? '—', row.status,
-    ['pending','approved'].includes(row.status) ? <div class="admin-form">
-      {row.status === 'approved' && <form method="post" action="/admin/withdrawals/destination"><input type="hidden" name="id" value={row.id}/><button>Show payout details</button></form>}
-      <form class="stack" method="post" action="/admin/withdrawals/review"><input type="hidden" name="id" value={row.id}/>
-        <label>Private note<input name="note" maxlength={500}/></label>
-        {row.status === 'approved' && <label>External payment reference<input name="reference" maxlength={100}/></label>}
-        <button name="status" value={row.status === 'pending' ? 'approved' : 'paid'}>{row.status === 'pending' ? 'Approve' : 'Record payment'}</button>
-        <button name="status" value="rejected">Reject and delete payout details</button>
-      </form></div> : 'Closed'
-  ])}/>);
+  const filters = [
+    ['pending', 'Awaiting review'], ['approved', 'Approved'], ['paid', 'Paid'], ['rejected', 'Declined'], ['all', 'All']
+  ];
+  const requested = c.req.query('status') ?? '';
+  const status = filters.some(([key]) => key === requested) ? requested : 'pending';
+  const pageNumber = Math.min(100000, Math.max(1, Number.parseInt(c.req.query('page') ?? '1', 10) || 1));
+  const from = (pageNumber - 1) * 25;
+  let query = m.db.from('nepocore_withdrawals').select('id,user_id,cents,status,created_at,method_id')
+    .order('created_at', { ascending: status === 'pending' }).order('id').range(from, from + 25);
+  if (status !== 'all') query = query.eq('status', status);
+  const results = requireData(await query);
+  const rows = results.slice(0, 25);
+  const methods = rows.length ? requireData(await m.db.from('nepocore_withdrawal_methods').select('id,method,masked_label').in('id', rows.map(row => row.method_id))) : [];
+  const destinations = new Map(methods.map(row => [row.id, row]));
+  const pageLink = (n: number) => '/admin/withdrawals?' + new URLSearchParams({ status, page: String(n) });
+  return adminPage(c, 'Withdrawals', <>
+    <nav class="section-tabs payout-filters" aria-label="Withdrawal status">{filters.map(([key, title]) =>
+      <a href={'/admin/withdrawals?status=' + key} aria-current={status === key ? 'page' : undefined}>{title}</a>
+    )}</nav>
+    {status === 'pending' && <p>Oldest requests first.</p>}
+    {rows.length === 0 ? <Empty title="No withdrawals in this view" detail="Select a different status to check other requests."/> :
+      <div class="admin-queue">{rows.map(row => {
+        const destination = destinations.get(row.method_id);
+        const method = destination?.method === 'esewa' ? 'eSewa' : destination?.method === 'khalti' ? 'Khalti' : destination?.method === 'bank' ? 'Bank transfer' : 'Unavailable';
+        return <article class="card admin-request" key={row.id}>
+          <header><div><strong>{points(row.cents)}</strong><span> · {money(row.cents)} USD</span></div>
+            <span class="payout-status" data-status={row.status}>{filters.find(([key]) => key === row.status)?.[1] ?? row.status}</span></header>
+          <dl><dt>Requested (UTC)</dt><dd>{new Date(row.created_at).toISOString().slice(0,16).replace('T',' ')}</dd>
+            <dt>Method</dt><dd>{method}</dd><dt>Destination</dt><dd>{destination?.masked_label ?? '—'}</dd>
+            <dt>Member</dt><dd><a href={'/admin/users/' + row.user_id}>{row.user_id}</a></dd></dl>
+          {['pending','approved'].includes(row.status) && <details><summary>Review request</summary>
+            {row.status === 'approved' && <form method="post" action="/admin/withdrawals/destination"><input type="hidden" name="id" value={row.id}/><button>Show payout details</button></form>}
+            <form class="stack" method="post" action="/admin/withdrawals/review"><input type="hidden" name="id" value={row.id}/>
+              <label>Private note<input name="note" maxlength={500}/></label>
+              {row.status === 'approved' && <label>External payment reference<input name="reference" maxlength={100}/></label>}
+              <div class="page-actions"><button name="status" value={row.status === 'pending' ? 'approved' : 'paid'}>{row.status === 'pending' ? 'Approve' : 'Record payment'}</button>
+              <button class="button-secondary" name="status" value="rejected">Reject and delete payout details</button></div>
+            </form>
+          </details>}
+        </article>;
+      })}</div>}
+    <nav class="page-actions" aria-label="Withdrawal pages">
+      {pageNumber > 1 && <a href={pageLink(pageNumber - 1)}>Previous</a>}<span>Page {pageNumber}</span>
+      {results.length > 25 && <a href={pageLink(pageNumber + 1)}>Next</a>}
+    </nav>
+  </>);
 }));
 app.post('/admin/withdrawals/review', adminRoute(async (c, m) => {
   const form = await c.req.formData();
