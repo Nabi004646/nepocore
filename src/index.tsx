@@ -10,7 +10,7 @@ import { auth, database, getMember, hasAdminAccess, optionalData, requireData } 
 import type { AppContext, AppEnv } from './backend.ts';
 import { seal, unseal } from './crypto.ts';
 import { isUuid, money, parseCents, parsePoints, points, pointsPerCent } from './money.ts';
-import { Empty, Hero, Layout, policies, publicPaths, Records, Stats } from './views.tsx';
+import { BalanceCard, Empty, Hero, Layout, policies, publicPaths, Records, Stats } from './views.tsx';
 
 const app = new Hono<AppEnv>();
 type Member = NonNullable<Awaited<ReturnType<typeof getMember>>>;
@@ -338,13 +338,17 @@ function memberRoute(handler: (c: AppContext, m: Member) => Response | Promise<R
 
 app.get('/dashboard', memberRoute(async (c, m) => {
   const midnight = new Date().toISOString().slice(0, 10);
-  const [balance, sessions] = await Promise.all([
-    wallet(m), m.db.from('nepocore_ad_sessions').select('id', { count: 'exact', head: true }).eq('user_id', m.user.id).eq('status', 'complete').gte('ended_at', midnight)
+  const [balance, sessions, settings] = await Promise.all([
+    wallet(m), m.db.from('nepocore_ad_sessions').select('id', { count: 'exact', head: true }).eq('user_id', m.user.id).eq('status', 'complete').gte('ended_at', midnight),
+    m.db.from('nepocore_settings').select('minimum_cents').single()
   ]);
   if (sessions.error) throw sessions.error;
-  return page(c, 'Dashboard', <><p class="eyebrow">YOUR ACCOUNT</p><h1>Dashboard</h1><Stats items={[
-    ['Available points', points(balance.available)], ['Pending points', points(balance.pending)], ['Verified today (UTC)', String(sessions.count ?? 0)]
-  ]}/><div class="page-actions"><a class="button" href="/ads">Watch ads</a><a href="/wallet">View wallet</a></div></>, true, balance.available);
+  const minimum = requireData(settings).minimum_cents;
+  return page(c, 'Dashboard', <><h1>Dashboard</h1>
+    <BalanceCard available={balance.available} pending={balance.pending} minimum={minimum}/>
+    <section class="card member-earn"><div><h2>Watch ads</h2><p>{sessions.count ?? 0} verified views today (UTC)</p></div>
+      <a class="tile-link" href="/ads">Check campaign availability <span aria-hidden="true">↗</span></a>
+    </section></>, true, balance.available);
 }));
 
 app.get('/ads', memberRoute(async (c, m) => {
