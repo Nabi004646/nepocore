@@ -17,14 +17,15 @@ const accountTabs = [
 ];
 export const policies = {
   terms: ['Terms of use', 'Use one account and provide accurate account information. Eligibility depends on your country, the campaign rules and the available payout options. You may close your account through support. Any remaining eligible balance is handled under the reward policy.'],
-  privacy: ['Privacy', 'We process your email, profile country, verified ad activity and wallet records to run the service and prevent abuse. We use an essential sign-in cookie. When withdrawals are available, payout instructions are encrypted and restricted to authorized reviewers. Use Contact to request access, correction or deletion.'],
+  privacy: ['Privacy', 'We process your email, profile country, support messages, verified ad activity and wallet records to run the service and prevent abuse. We use an essential sign-in cookie. When withdrawals are available, payout instructions are encrypted and restricted to authorized reviewers. Use Contact to request access, correction or deletion.'],
   'advertising-policy': ['Advertising policy', 'Advertisements are opt-in and limited to approved campaigns. A qualifying view is confirmed by the campaign provider. Automated views, multiple accounts and manipulated engagement are prohibited.'],
   'reward-policy': ['Reward policy', 'A verified reward may remain pending during provider review. Only available funds can be withdrawn. Providers may reverse ineligible completions. The enabled method, minimum amount and applicable processing terms will appear before a withdrawal can be requested.'],
-  contact: ['Contact', 'For account, advertising or withdrawal questions, use the support address below. Never include passwords or verification codes.']
+  about: ['About Nepocore Rewards', 'Nepocore Rewards is an independent project operated by Nabin Kunwar. It helps members track points from eligible, provider-verified ad campaigns and request withdrawals where supported. Ad campaigns are coming soon.'],
+  contact: ['Contact', 'Contact Nepocore Rewards for help with accounts, reward points or withdrawals.']
 } as const;
 
-export const searchTitle = 'Earn Money Watching Ads | Nepocore Rewards';
-export const searchDescription = 'Nepocore Rewards is free to join. Earn money by watching eligible ads once campaigns launch. Track verified rewards in points and check payout availability by country.';
+export const searchTitle = 'Nepocore Rewards | Ad Rewards, Points and Payouts';
+export const searchDescription = 'Learn how Nepocore Rewards verifies ad views, converts points to USD and handles withdrawals. Ad campaigns are coming soon.';
 export const rewardsGuidePath = '/how-rewards-work';
 export const rewardsGuideTitle = 'How Rewards Work';
 export const rewardsGuideDescription = 'Learn how Nepocore verifies ad views, converts points to USD, and handles withdrawals. Check campaign and payout availability.';
@@ -121,20 +122,20 @@ export function Hero({ accountOpen }: { accountOpen: boolean }) {
   return <>
     <section class="rewards-intro" aria-labelledby="home-title">
       <div class="rewards-copy">
-        <h1 id="home-title">Earn money by <em>watching ads.</em></h1>
-        <p>Join Nepocore Rewards for free. Once campaigns launch, you can earn points for verified views of eligible ads. Payout options vary by country.</p>
+        <h1 id="home-title">Ad rewards. <em>From points to payouts.</em></h1>
+        <p>Earn points for eligible ad views once campaigns launch. See how points are verified and how withdrawals work.</p>
+        <p class="rewards-status">Ad campaigns are coming soon.</p>
         <div class="rewards-actions">
-          {accountOpen && <a class="button" href="/signup">Create an account</a>}
-          <a class={accountOpen ? 'text-link' : 'button'} href={rewardsGuidePath}>See how rewards work <span aria-hidden="true">↗</span></a>
+          <a class="button" href={rewardsGuidePath}>See how rewards work</a>
+          {accountOpen && <a class="text-link" href="/signup">Create an account</a>}
         </div>
-        <p class="rewards-status"><span aria-hidden="true"/>Ad campaigns are coming soon.</p>
       </div>
       <div class="campaign-art" aria-hidden="true"><img class="campaign-photo" src={campaignImagePath} width="960" height="640" fetchpriority="high" alt=""/></div>
     </section>
     <section class="rewards-shortcuts" aria-label="Explore Nepocore">
-      <a href="/ads"><WorkflowIcon kind="play"/><div><strong>Watch ads</strong><span>Campaigns coming soon</span></div><span aria-hidden="true">→</span></a>
+      <a href={rewardsGuidePath + "#earning"}><WorkflowIcon kind="play"/><div><strong>Watch ads</strong><span>Ads are coming</span></div><span aria-hidden="true">→</span></a>
       <a href="#wallet-guide"><WorkflowIcon kind="wallet"/><div><strong>Track rewards</strong><span>See how balances work</span></div><span aria-hidden="true">→</span></a>
-      <a href="/withdraw"><WorkflowIcon kind="check"/><div><strong>Withdraw</strong><span>Explore payout methods</span></div><span aria-hidden="true">→</span></a>
+      <a href={rewardsGuidePath + "#payouts"}><WorkflowIcon kind="check"/><div><strong>Withdraw</strong><span>Explore payout methods</span></div><span aria-hidden="true">→</span></a>
     </section>
     <section id="how-it-works" class="reward-guide">
       <h2>From ad to wallet</h2>
@@ -167,12 +168,17 @@ export function Hero({ accountOpen }: { accountOpen: boolean }) {
   </>;
 }
 
-export function RewardsGuide() {
+const countryNames = new Intl.DisplayNames(['en'], { type: 'region' });
+const payoutNames: Record<string, string> = { esewa: 'eSewa', khalti: 'Khalti', bank: 'Bank transfer' };
+
+export function RewardsGuide({ payouts = [], minimum }: {
+  payouts?: { country: string; method: string }[]; minimum?: number;
+}) {
   return <>
     <h1>How rewards work</h1>
     <p>Join Nepocore Rewards for free. When eligible ads become available, you can earn points for views that the ad provider verifies.</p>
-    <div class="page-actions"><a class="button" href="/ads">Check ad availability</a><a class="tile-link" href="/reward-policy">Read the reward policy</a></div>
-    <section class="card">
+    <div class="page-actions"><a class="button" href="#payouts">Explore payout methods</a><a class="tile-link" href="/reward-policy">Read the reward policy</a></div>
+    <section class="card" id="earning">
       <h2>How do I earn points?</h2>
       <ol>
         <li>Open Watch Ads to check for campaigns available in your country.</li>
@@ -190,10 +196,24 @@ export function RewardsGuide() {
         <dt>Reversed</dt><dd>The provider reversed the reward and the points are unavailable.</dd>
       </dl>
     </section>
-    <section class="card">
+    <section class="card" id="payouts">
       <h2>How do withdrawals work?</h2>
-      <p>Open Withdraw to see the current minimum and the payout methods available to your account. Availability depends on your verified country. Activity shows each request’s status and dates.</p>
-      <p>A payout is marked paid when Nepocore records the completed transfer. For help with a withdrawal, share its reference ID through <a class="tile-link" href="/contact">Contact</a>.</p>
+      <p>Withdrawals use available points and depend on your account country. You can upload a receiving QR code or enter account details where supported.</p>
+      {payouts.length > 0 && minimum !== undefined ? <table>
+        <caption>Current payout availability</caption>
+        <thead><tr><th scope="col">Country</th><th scope="col">Method</th><th scope="col">Minimum</th></tr></thead>
+        <tbody>{payouts.map(({ country, method }) => <tr>
+          <td>{countryNames.of(country) ?? country}</td><td>{payoutNames[method] ?? method}</td>
+          <td>{points(minimum)} ({money(minimum)} USD)</td>
+        </tr>)}</tbody>
+      </table> : <p>Public payout availability is currently unavailable. Sign in to check your account or contact support about payout terms.</p>}
+      <dl>
+        <dt>Under review</dt><dd>Your points are reserved while Nepocore reviews the request.</dd>
+        <dt>Approved</dt><dd>The request passed review and is waiting for payment.</dd>
+        <dt>Paid</dt><dd>Nepocore recorded the completed transfer.</dd>
+        <dt>Declined</dt><dd>The reserved points were returned to your available balance.</dd>
+      </dl>
+      <p>For help with a withdrawal or to ask about fees, <a class="tile-link" href="/contact?topic=withdrawal">contact support</a>. Include the reference ID from Activity if you have one.</p>
     </section>
   </>;
 }

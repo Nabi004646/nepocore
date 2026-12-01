@@ -10,7 +10,9 @@ export type Bindings = {
   DESTINATION_KEY?: string;
   SITE_ORIGIN: string;
   SITE_NAME: string;
-  CONTACT_EMAIL?: string;
+  SUPPORT_MAIL?: SendEmail;
+  SUPPORT_RECIPIENT?: string;
+  SUPPORT_SENDER?: string;
   TURNSTILE_SITE_KEY?: string;
   AUTH_LIMIT?: RateLimit;
   WEBHOOK_LIMIT?: RateLimit;

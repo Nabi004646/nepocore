@@ -16,5 +16,6 @@
     { "name": "AUTH_LIMIT", "namespace_id": "1001", "simple": { "limit": 12, "period": 60 } },
     { "name": "WEBHOOK_LIMIT", "namespace_id": "1002", "simple": { "limit": 120, "period": 60 } }
   ],
+  "send_email": [{ "name": "SUPPORT_MAIL", "allowed_sender_addresses": ["support@notify.nepocore.com"] }],
   "vars": { "SITE_NAME": "Nepocore", "SITE_ORIGIN": "https://nepocore.com", "TURNSTILE_SITE_KEY": "" }
 }

@@ -1,3 +1,4 @@
+import { ContactPage, contactDelivery, sendSupportMessage } from './contact.tsx';
 import { WalletTimeline, WithdrawalTracker } from './activity.tsx';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import { campaignImageBase64, campaignImagePath } from './campaign-image.ts';
@@ -47,7 +48,8 @@ app.use('*', async (c, next) => {
   if (c.req.method === 'POST' || c.req.path === '/auth/confirm') {
     const limiter = c.req.path.startsWith('/webhooks/') ? c.env.WEBHOOK_LIMIT : c.env.AUTH_LIMIT;
     const ip = c.req.header('cf-connecting-ip') || 'local';
-    if (limiter && !(await limiter.limit({ key: ip })).success) return c.text('Try again in a minute.', 429);
+    const limitKey = c.req.path === '/contact' ? 'contact:' + ip : ip;
+    if (limiter && !(await limiter.limit({ key: limitKey })).success) return c.text('Try again in a minute.', 429);
   }
   await next();
 });
@@ -98,11 +100,44 @@ app.get('/llms.txt', c => {
 });
 app.get('/llm.txt', c => c.redirect('/llms.txt', 301));
 
-app.get(rewardsGuidePath, c => page(c, rewardsGuideTitle, <RewardsGuide/>));
+app.get(rewardsGuidePath, async c => {
+  const fallback = () => page(c, rewardsGuideTitle, <RewardsGuide/>);
+  if (!c.env.SUPABASE_SECRET_KEY || !c.env.DESTINATION_KEY) return fallback();
+  try {
+    const db = database(c.env);
+    const [settings, options] = await Promise.all([
+      db.from('nepocore_settings').select('withdrawals_enabled,minimum_cents,maintenance,countries').single(),
+      db.from('nepocore_payout_options').select('country,method').eq('enabled', true).order('country').order('method')
+    ]);
+    const config = requireData(settings);
+    if (!config.withdrawals_enabled || config.maintenance || !config.minimum_cents) return fallback();
+    const payouts = requireData(options).filter(row => config.countries.includes(row.country));
+    return page(c, rewardsGuideTitle, <RewardsGuide payouts={payouts} minimum={config.minimum_cents}/>);
+  } catch {
+    return fallback();
+  }
+});
 app.get('/', c => page(c, 'Watch ads and track rewards', <Hero accountOpen={googleConfigured(c) || accountAccessConfigured(c.env)}/>));
+app.get('/contact', c => page(c, 'Contact', <ContactPage ready={Boolean(contactDelivery(c.env))}
+  sent={c.req.query('sent') === '1'} values={{ topic: c.req.query('topic') }}/>));
+app.post('/contact', async c => {
+  const delivery = contactDelivery(c.env);
+  if (!delivery) {
+    c.status(503);
+    return page(c, 'Contact', <ContactPage ready={false}/>);
+  }
+  if (!c.req.header('content-type')?.startsWith('application/x-www-form-urlencoded')) {
+    return c.text('Use the contact form to send a message.', 415);
+  }
+  const result = await sendSupportMessage(delivery, await c.req.formData());
+  if (!result.error) return c.redirect('/contact?sent=1', 303);
+  c.status(result.status);
+  return page(c, 'Contact', <ContactPage ready error={result.error} values={result.values}/>);
+});
 for (const [path, [title, copy]] of Object.entries(policies)) {
+  if (path === 'contact') continue;
   app.get('/' + path, c => page(c, title, <><h1>{title}</h1><div class="card"><p>{copy}</p>
-    {path === 'contact' && (c.env.CONTACT_EMAIL ? <a href={'mailto:' + c.env.CONTACT_EMAIL}>{c.env.CONTACT_EMAIL}</a> : <p>Support contact will be listed before launch.</p>)}
+    {path === 'about' && <p><a class="tile-link" href={rewardsGuidePath}>How rewards work</a> · <a class="tile-link" href="/contact">Contact support</a></p>}
   </div></>));
 }
 
@@ -429,16 +464,19 @@ app.post('/profile', memberRoute(async (c, m) => {
 
 app.get('/withdraw', memberRoute(async (c, m) => {
   if (!c.env.SUPABASE_SECRET_KEY || !c.env.DESTINATION_KEY) {
-    return page(c,'Withdraw',<WithdrawalOptions balance={(await wallet(m)).available}/>,true);
+    return page(c,'Withdraw',<WithdrawalOptions balance={(await wallet(m)).available} unavailable="Withdrawals are temporarily unavailable."/>,true);
   }
   const [balance, settings, methods] = await Promise.all([wallet(m),
     m.db.from('nepocore_settings').select('withdrawals_enabled,minimum_cents,maintenance,countries').single(),
     m.db.from('nepocore_payout_options').select('method').eq('country', m.profile.country ?? '--').eq('enabled', true)]);
   const config = requireData(settings);
   const options = requireData(methods);
-  const enabled = c.env.DESTINATION_KEY && config.withdrawals_enabled && config.minimum_cents && !config.maintenance
-    && config.countries.includes(m.profile.country) && options.length;
-  return page(c,'Withdraw',<WithdrawalOptions balance={balance.available} minimum={config.minimum_cents ?? undefined} enabled={enabled ? options.map(row=>row.method) : []}/>,true,balance.available);
+  const unavailable = config.maintenance || !config.withdrawals_enabled || !config.minimum_cents
+    ? 'Withdrawals are temporarily unavailable.'
+    : !m.profile.country ? 'Your account country must be verified before you can withdraw.'
+      : !config.countries.includes(m.profile.country) ? 'Withdrawals are unavailable in your account country.' : undefined;
+  return page(c, 'Withdraw', <WithdrawalOptions balance={balance.available} minimum={config.minimum_cents ?? undefined}
+    enabled={options.map(row => row.method)} unavailable={unavailable}/>, true, balance.available);
 }));
 app.post('/withdraw', memberRoute(async (c, m) => {
   const form = await c.req.formData();
