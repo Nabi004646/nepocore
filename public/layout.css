@@ -565,3 +565,19 @@ html { scroll-padding-top: 4.75rem }
 @media (max-width: 35rem) {
   html { scroll-padding-top: 7rem }
 }
+
+.activity-list { list-style: none; padding: 0; display: grid; gap: .65rem; margin: 0 0 1.35rem }
+.activity-row { display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: .8rem }
+.activity-row h3, .activity-row p, .withdrawal-tracker p { margin: 0 0 .35rem }
+.activity-row strong { color: var(--green) }
+.activity-row time, .withdrawal-tracker time { color: var(--muted); font-size: .85rem }
+.withdrawal-tracker { display: grid; gap: .65rem; margin-bottom: 1.35rem }
+.withdrawal-tracker summary { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem 1rem; cursor: pointer }
+.withdrawal-tracker summary strong { color: var(--green) }
+.withdrawal-tracker summary::after { content: '+'; margin-left: auto; color: var(--green) }
+.withdrawal-tracker details[open] summary::after { content: '−' }
+.withdrawal-tracker details[open] summary { margin-bottom: .85rem }
+.withdrawal-tracker dl { margin: .7rem 0; display: grid; grid-template-columns: minmax(6rem,auto) minmax(0,1fr); gap: .3rem .8rem }
+.withdrawal-tracker dd { margin: 0; overflow-wrap: anywhere }
+.withdrawal-tracker dt { color: var(--muted) }
+#withdrawal-history, #wallet-activity, .withdrawal-tracker details { scroll-margin-top: 1rem }
