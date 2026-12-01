@@ -1,12 +1,13 @@
 import { raw } from 'hono/html';
 import { campaignImagePath } from './campaign-image.ts';
 import type { Child } from 'hono/jsx';
-import { points } from './money.ts';
+import { money, points } from './money.ts';
 
 const memberLinks = [
   ['/dashboard', 'Overview', 'home'], ['/ads', 'Watch ads', 'play'],
-  ['/wallet', 'Wallet', 'wallet'], ['/profile', 'Profile', 'profile']
+  ['/wallet', 'Wallet', 'wallet'], ['/transactions', 'Activity', 'activity'], ['/profile', 'Profile', 'profile']
 ];
+const mobileMemberLinks = memberLinks.slice(1).map(([href, name, icon]) => [href, href === '/ads' ? 'Earn' : name, icon]);
 const publicLinks = [
   ['/', 'Overview', 'home'], ['/#how-it-works', 'How it works', 'check'],
   ['/reward-policy', 'Rewards', 'wallet'], ['/contact', 'Help', 'help']
@@ -45,8 +46,8 @@ export function Layout(props: { title: string; name: string; origin: string; pat
   const links = props.member ? memberLinks : publicLinks;
   const showAccountTabs = props.member && accountTabs.some(([href]) => props.path === href);
   const active = (href: string) => props.path === href || (href === '/ads' && props.path.startsWith('/ads/'))
-    || (href === '/wallet' && ['/withdraw', '/transactions'].includes(props.path));
-  return <html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+    || (href === '/wallet' && props.path === '/withdraw');
+  return <html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
     <meta name="theme-color" content="#0b0d0b"/>
     <title>{title}</title>
     {indexable ? <>
@@ -77,7 +78,7 @@ export function Layout(props: { title: string; name: string; origin: string; pat
       inLanguage: 'en',
       publisher: { '@type': 'Organization', name: 'Nepocore Rewards', url: props.origin + '/' }
     }).replaceAll('<', '\\u003c'))}</script>}
-    <link rel="stylesheet" href="/layout.css?v=activity-20261201"/></head>
+    <link rel="stylesheet" href="/layout.css?v=member-mobile-20261201"/></head>
     <body class={props.path === '/' ? 'home' : undefined}><a href="#main" class="skip">Skip to content</a>
     {props.path === '/' ? <header class="site-header rewards-header"><div class="frame top">
       <a class="brand" href="/"><span aria-hidden="true" class="mark"/>{props.name} Rewards</a>
@@ -93,9 +94,14 @@ export function Layout(props: { title: string; name: string; origin: string; pat
         : <div class="header-links"><a class="header-login" href="/login" aria-current={props.path === '/login' ? 'page' : undefined}>Log in</a><a class="button small" href="/signup" aria-current={props.path === '/signup' ? 'page' : undefined}>Sign up</a></div>}
     </div></header>}
     <div class="frame site-workspace">
-      <nav aria-label={props.member ? 'Account' : 'Explore Nepocore'} class="portal-rail">
+      <nav aria-label={props.member ? 'Account' : 'Explore Nepocore'} class={props.member ? "portal-rail desktop-member-nav" : "portal-rail"}>
         {links.map(([href, text, icon]) => <a href={href} aria-current={active(href) ? 'page' : undefined} title={text}><WorkflowIcon kind={icon}/><span class="rail-label">{text}</span></a>)}
       </nav>
+      {props.member && <nav aria-label="Mobile account" class="portal-rail mobile-member-nav">
+        {mobileMemberLinks.map(([href, name, icon]) => <a href={href}
+          aria-current={active(href) ? 'page' : href === '/ads' && props.path === '/dashboard' ? 'location' : undefined}>
+          <WorkflowIcon kind={icon}/><span class="rail-label">{name}</span></a>)}
+      </nav>}
       <main id="main" class={'screen screen-' + layout}>
         {showAccountTabs && <nav class="section-tabs" aria-label="Account pages">{accountTabs.map(([href, text]) => <a href={href} aria-current={href === props.path ? 'page' : undefined}>{text}</a>)}</nav>}
         {auth ? <div class="auth-shell"><aside class="auth-art" aria-hidden="true"><img src="/rewards-player.webp" width="960" height="640" loading="lazy" decoding="async" alt=""/></aside><div class="auth-content">{props.children}</div></div> : props.children}
@@ -156,6 +162,24 @@ export function Hero({ accountOpen }: { accountOpen: boolean }) {
       <a class="text-link" href="/contact">Contact support <span aria-hidden="true">↗</span></a>
     </div></section>
   </>;
+}
+
+export function BalanceCard({ available, pending, minimum }: { available: number; pending: number; minimum: number | null }) {
+  const target = minimum && minimum > 0 ? minimum : null;
+  const remaining = target === null ? 0 : Math.max(0, target - available);
+  return <section class="card member-balance" aria-labelledby="member-balance-title">
+    <div class="member-balance-top"><div>
+      <h2 id="member-balance-title">Available balance</h2>
+      <strong>{points(available)}</strong><span class="balance-equivalent">{money(available)} USD equivalent</span>
+    </div><WorkflowIcon kind="wallet"/></div>
+    <dl><dt>Pending review</dt><dd>{points(pending)}</dd></dl>
+    {target !== null && <div class="balance-progress">
+      <label for="payout-progress">Withdrawal minimum <strong>{points(target)}</strong></label>
+      <progress id="payout-progress" value={Math.max(0, Math.min(available, target))} max={target}/>
+      <p>{remaining ? points(remaining) + ' to reach the minimum' : 'Minimum reached. Check which payout options are available to you.'}</p>
+    </div>}
+    <div class="page-actions"><a class="button" href="/withdraw">Withdrawal options</a><a class="tile-link" href="/transactions">View activity</a></div>
+  </section>;
 }
 
 export function Stats({ items }: { items: [string, string][] }) {
