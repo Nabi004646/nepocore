@@ -1,3 +1,4 @@
+import { WalletTimeline, WithdrawalTracker } from './activity.tsx';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import { campaignImageBase64, campaignImagePath } from './campaign-image.ts';
 import { WithdrawalOptions, payoutDestination } from './withdrawal.tsx';
@@ -319,9 +320,12 @@ function memberRoute(handler: (c: AppContext, m: Member) => Response | Promise<R
         return page(c,'Withdraw',<WithdrawalOptions balance={total}/>,true,total);
       }
       if (path === '/wallet' || path === '/transactions') {
-        const rows = requireData(await session.from('nepocore_ledger_entries').select('created_at,kind,bucket,cents').eq('user_id', user.id).order('id', {ascending:false}).limit(50));
+        const rows = requireData(await session.from('nepocore_ledger_entries').select('id,created_at,kind,bucket,cents').eq('user_id', user.id).gt('cents',0).order('id', {ascending:false}).limit(50));
         const title = path === '/wallet' ? 'Wallet' : 'Transactions';
-        return page(c, title, <><h1>{title}</h1><h2>Recent activity</h2><Records fields={['Date','Activity','Status','Points']} rows={rows.map(row => [date(row.created_at),label(row.kind),row.bucket,points(row.cents)])}/></>, true);
+        const requests = path === '/transactions' ? requireData(await session.from('nepocore_withdrawals')
+          .select('id,created_at,updated_at,paid_at,cents,status').eq('user_id', user.id).order('created_at', { ascending: false }).limit(50)) : [];
+        return page(c, title, <><h1>{title}</h1><h2>Recent activity</h2><WalletTimeline entries={rows}/>
+          {path === '/transactions' && <section id="withdrawal-history"><h2>Withdrawal tracker</h2><WithdrawalTracker requests={requests}/></section>}</>, true);
       }
       return c.notFound();
     }
@@ -357,32 +361,45 @@ app.get('/ads/:session', memberRoute(async (c, m) => {
 }));
 app.post('/webhooks/:provider', c => handleWebhook(c.req.raw, c.req.param('provider')));
 
-async function ledger(m: Member, before?: number) {
-  let query = m.db.from('nepocore_ledger_entries').select('id,created_at,kind,bucket,cents').eq('user_id', m.user.id).order('id', { ascending: false }).limit(51);
+async function ledger(m: Member, before?: number, limit = 51) {
+  let query = m.db.from('nepocore_ledger_entries').select('id,created_at,kind,bucket,cents,source_id')
+    .eq('user_id', m.user.id).gt('cents', 0).order('id', { ascending: false }).limit(limit);
   if (before) query = query.lt('id', before);
-  return requireData(await query);
-}
-function entryRecords(rows: Awaited<ReturnType<typeof ledger>>) {
-  return <Records fields={['Date','Activity','Balance','Points']} rows={rows.map(row => [date(row.created_at), label(row.kind), row.bucket, points(row.cents)])}/>;
+  const rows = requireData(await query);
+  const sessionIds = [...new Set(rows.filter(row => ['pending','settled','reversed'].includes(row.kind)).map(row => row.source_id))];
+  if (!sessionIds.length) return rows;
+  const sessions = requireData(await m.db.from('nepocore_ad_sessions').select('id,campaign_id').eq('user_id', m.user.id).in('id', sessionIds));
+  if (!sessions.length) return rows;
+  const campaigns = requireData(await m.db.from('nepocore_campaigns').select('id,name').in('id', [...new Set(sessions.map(row => row.campaign_id))]));
+  const names = new Map(campaigns.map(row => [row.id,row.name]));
+  const sessionNames = new Map(sessions.map(row => [row.id,names.get(row.campaign_id)]));
+  return rows.map(row => ({ ...row, campaign: sessionNames.get(row.source_id) }));
 }
 
 app.get('/wallet', memberRoute(async (c, m) => {
-  const [balance, entries] = await Promise.all([wallet(m), ledger(m)]);
+  const [balance, entries] = await Promise.all([wallet(m), ledger(m, undefined, 5)]);
   return page(c, 'Wallet', <><h1>Wallet</h1><Stats items={[
     ['Available', points(balance.available)], ['Pending', points(balance.pending)], ['Reserved', points(balance.reserved)],
     ['Lifetime paid', points(balance.paid)], ['Reversed', points(balance.reversed)]
   ]}/><div class="page-actions"><a class="button" href="/withdraw">Withdrawal options</a><a href="/transactions">Transaction history</a></div>
-    <div class="section-heading"><h2>Recent wallet activity</h2><a class="tile-link" href="/transactions">View history <span aria-hidden="true">↗</span></a></div>{entryRecords(entries.slice(0, 5))}</>, true, balance.available);
+    <div class="section-heading"><h2>Recent wallet activity</h2><a class="tile-link" href="/transactions">View history <span aria-hidden="true">↗</span></a></div><WalletTimeline entries={entries}/></>, true, balance.available);
 }));
 
 app.get('/transactions', memberRoute(async (c, m) => {
   const before = Number(c.req.query('before'));
   const [entries, requests] = await Promise.all([ledger(m, Number.isSafeInteger(before) && before > 0 ? before : undefined),
-    m.db.from('nepocore_withdrawals').select('created_at,cents,status').eq('user_id', m.user.id).order('created_at', { ascending: false }).limit(50)
+    m.db.from('nepocore_withdrawals').select('id,created_at,updated_at,paid_at,cents,status,method_id').eq('user_id', m.user.id).order('created_at', { ascending: false }).limit(50)
   ]);
-  return page(c, 'Transactions', <><h1>Transactions</h1><h2>Wallet ledger</h2>{entryRecords(entries.slice(0, 50))}
-    {entries.length > 50 && <p><a href={'/transactions?before=' + entries[49].id}>Older wallet entries</a></p>}
-    <h2>Recent withdrawal requests</h2><Records fields={['Date','Amount','Status']} rows={requireData(requests).map(row => [date(row.created_at), points(row.cents), row.status])}/></>, true);
+  const withdrawals = requireData(requests);
+  const destinations = withdrawals.length ? requireData(await m.db.from('nepocore_withdrawal_methods')
+    .select('id,masked_label').eq('user_id', m.user.id).in('id', withdrawals.map(row => row.method_id))) : [];
+  const masks = new Map(destinations.map(row => [row.id, row.masked_label]));
+  return page(c, 'Transactions', <><h1>Transactions</h1>
+    <div class="page-actions"><a href="#wallet-activity">Wallet activity</a><a href="#withdrawal-history">Withdrawal tracker</a></div>
+    <section id="withdrawal-history"><h2>Withdrawal tracker</h2><WithdrawalTracker selected={c.req.query('request')} requests={withdrawals.map(row => ({ ...row, destination: masks.get(row.method_id) }))}/></section>
+    <section id="wallet-activity"><h2>Wallet activity</h2><WalletTimeline entries={entries.slice(0, 50)}/>
+      {entries.length > 50 && <p><a href={'/transactions?before=' + entries[49].id + '#wallet-activity'}>Older wallet entries</a></p>}
+    </section></>, true);
 }));
 
 app.get('/profile', memberRoute(async (c, m) => {
@@ -424,12 +441,14 @@ app.post('/withdraw', memberRoute(async (c, m) => {
   const destination = await payoutDestination(method, form);
   if (!c.env.DESTINATION_KEY || !m.profile.country) return c.text('Withdrawals unavailable.', 503);
   if (!amount || !isUuid(key) || !destination) return c.text('Check withdrawal details.', 400);
-  const { error } = await m.db.rpc('nepocore_request_withdrawal', {
+  const { data, error } = await m.db.rpc('nepocore_request_withdrawal', {
     p_user: m.user.id, p_cents: amount, p_method: method, p_country: m.profile.country, p_key: key,
     p_cipher: await seal(c.env.DESTINATION_KEY, m.user.id + ':' + key, destination.fields), p_mask: destination.mask
   });
   if (error) return page(c, 'Withdrawal unavailable', <><h1>Request could not be submitted</h1><p>Check available funds, payout eligibility and any open withdrawal.</p><a href="/withdraw">Back to withdrawals</a></>, true);
-  return c.redirect('/transactions', 303);
+  return c.redirect(typeof data === 'string' && isUuid(data)
+    ? '/transactions?request=' + data + '#withdrawal-' + data
+    : '/transactions#withdrawal-history', 303);
 }));
 
 const adminPages = ['providers', 'campaigns', 'users', 'withdrawals', 'ledger', 'settings'];
