@@ -10,7 +10,7 @@ const limit = 256 * 1024;
 export function WithdrawalOptions({ balance, enabled = [], minimum }: {
   balance: number; enabled?: string[]; minimum?: number;
 }) {
-  return <><div class="payout-hero"><div><h1>Withdraw</h1><a class="tile-link" href="/transactions">View transaction history →</a></div><div class="payout-balance"><h2>Available balance</h2><strong>{points(balance)}</strong> <span>({money(balance)} USD)</span></div></div>
+  return <><div class="payout-hero"><div><h1>Withdraw</h1><a class="tile-link" href="/transactions#withdrawal-history">Track withdrawals →</a></div><div class="payout-balance"><h2>Available balance</h2><strong>{points(balance)}</strong> <span>({money(balance)} USD)</span></div></div>
     <p>1,000 points = $1 USD. Choose how to identify your payout destination. Upload a receiving QR or payment document (PNG or JPEG, up to 256 KB). Keep passwords, PINs and card security details out of uploads.</p>
     <div class="withdrawal-choices">{['qr', 'details'].map(mode => <section class="card withdrawal-choice"><h2>{mode === 'qr' ? 'Upload your QR' : 'Enter account details'}</h2>
       {providers.map(provider => {
