@@ -77,7 +77,7 @@ export function Layout(props: { title: string; name: string; origin: string; pat
       inLanguage: 'en',
       publisher: { '@type': 'Organization', name: 'Nepocore Rewards', url: props.origin + '/' }
     }).replaceAll('<', '\\u003c'))}</script>}
-    <link rel="stylesheet" href="/layout.css?v=smooth-20261130"/></head>
+    <link rel="stylesheet" href="/layout.css?v=activity-20261201"/></head>
     <body class={props.path === '/' ? 'home' : undefined}><a href="#main" class="skip">Skip to content</a>
     {props.path === '/' ? <header class="site-header rewards-header"><div class="frame top">
       <a class="brand" href="/"><span aria-hidden="true" class="mark"/>{props.name} Rewards</a>
