@@ -1,10 +1,28 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHmac } from 'node:crypto';
 import app from '../src/index.tsx';
 import { money, parseCents, parseDestination } from '../src/money.ts';
 import { seal, unseal } from '../src/crypto.ts';
 
 const env = { SITE_NAME: 'Nepocore', SITE_ORIGIN: 'https://nepocore.com' };
+
+test('TimeWall test postbacks verify the sender and exact signed amounts', async () => {
+  const base = env.SITE_ORIGIN + '/webhooks/timewall';
+  const secret = 'local-test-key';
+  const url = new URL(base + '?userid=test&txid=one&revenue=0.002&currency=1&type=withdraw&withdrawid=transfer');
+  const signed = base + 'currency1revenue0.002txidonetypewithdrawuseridtestwithdrawidtransfer';
+  url.searchParams.set('signature', createHmac('sha256', secret).update(signed).digest('hex'));
+  const configured = { ...env, TIMEWALL_SECRET_KEY: secret };
+  const request = (target: URL | string, ip = '18.156.132.55') =>
+    new Request(target, { headers: { 'CF-Connecting-IP': ip } });
+  assert.equal((await app.request(request(url), {}, env)).status, 503);
+  assert.equal((await app.request(request(url, '192.0.2.1'), {}, configured)).status, 403);
+  assert.equal((await app.request(request(url), {}, configured)).status, 200);
+  assert.equal((await app.request(request(url + '&currency=2'), {}, configured)).status, 400);
+  url.searchParams.set('currency', '2');
+  assert.equal((await app.request(request(url), {}, configured)).status, 403);
+});
 
 test('USD amounts translate exactly into bounded integer cents', () => {
   assert.equal(parseCents('0.01'), 1);

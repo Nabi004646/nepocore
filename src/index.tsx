@@ -6,6 +6,7 @@ import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import type { Child } from 'hono/jsx';
 import { handleWebhook, adscend } from './ads.ts';
+import { timeWallTestPostback } from './timewall.ts';
 import { auth, database, getMember, hasAdminAccess, optionalData, requireData } from './backend.ts';
 import type { AppContext, AppEnv } from './backend.ts';
 import { seal, unseal } from './crypto.ts';
@@ -364,6 +365,7 @@ app.get('/ads/:session', memberRoute(async (c, m) => {
   if (!session) return c.notFound();
   return page(c, 'Ad session', <><h1>Ad session</h1><Empty title={session.status === 'complete' ? 'View verified' : 'Campaign unavailable'} detail="Open Watch Ads to review eligible campaigns."/><a href="/ads">Back to ads</a></>, true);
 }));
+app.all('/webhooks/timewall', c => timeWallTestPostback(c.req.raw, c.env));
 app.post('/webhooks/:provider', c => handleWebhook(c.req.raw, c.req.param('provider')));
 
 async function ledger(m: Member, before?: number, limit = 51) {

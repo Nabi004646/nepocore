@@ -14,6 +14,7 @@ export type Bindings = {
   TURNSTILE_SITE_KEY?: string;
   AUTH_LIMIT?: RateLimit;
   WEBHOOK_LIMIT?: RateLimit;
+  TIMEWALL_SECRET_KEY?: string;
 };
 export type AppEnv = { Bindings: Bindings };
 export type AppContext = Context<AppEnv>;
