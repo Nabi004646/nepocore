@@ -581,3 +581,32 @@ html { scroll-padding-top: 4.75rem }
 .withdrawal-tracker dd { margin: 0; overflow-wrap: anywhere }
 .withdrawal-tracker dt { color: var(--muted) }
 #withdrawal-history, #wallet-activity, .withdrawal-tracker details { scroll-margin-top: 1rem }
+
+.portal-rail.mobile-member-nav { display: none }
+.icon-activity i { width: .9rem; height: 1rem }
+.icon-activity i::before { content: ''; position: absolute; inset: .23rem .16rem auto; height: .23rem; border-block: 1px solid }
+.member-balance { padding: clamp(1rem, 4vw, 2rem); background: linear-gradient(122deg, #122b1a, #09150d 64%); border-color: #2c4a34; border-radius: 1rem }
+.member-balance-top { display: flex; justify-content: space-between; gap: 1rem; align-items: start }
+.member-balance-top h2 { font-size: .95rem; color: var(--muted); margin: 0 0 .25rem }
+.member-balance-top strong { display: block; color: var(--green); font-size: clamp(2rem, 7vw, 4rem); line-height: 1.12; letter-spacing: -.055em; overflow-wrap: anywhere }
+.balance-equivalent { color: var(--muted); font-size: .9rem }
+.member-balance dl, .balance-progress label { display:flex; justify-content:space-between; flex-wrap:wrap; gap:.5rem 1rem }
+.member-balance dl { margin:1rem 0; padding-block:.75rem; border-top:1px solid var(--line) }
+.member-balance dd { margin:0; font-weight:650 }
+.balance-progress { margin-bottom:1rem }
+.balance-progress progress { display:block; inline-size:100%; block-size:.65rem; margin:.55rem 0; accent-color:var(--green) }
+.balance-progress p, .member-earn p { margin:0; font-size:.87rem }
+.member-balance .page-actions { margin: .9rem 0 0 }
+.member-earn { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.65rem; margin-top:1rem }
+.member-earn h2 { margin:0 0 .25rem }
+@media (max-width: 47rem) {
+  .portal-rail.desktop-member-nav { display:none }
+  .portal-rail.mobile-member-nav { display:grid; padding-inline:max(.5rem,env(safe-area-inset-left)) max(.5rem,env(safe-area-inset-right)) }
+  .mobile-member-nav a { min-height:3.4rem; align-content:center }
+  .mobile-member-nav a[aria-current] { background:#143a22; color:#abeab5 }
+  .mobile-member-nav .rail-label { font-size:.76rem }
+  .site-workspace:has(.mobile-member-nav) + .portal-footer { padding-bottom:calc(5.75rem + env(safe-area-inset-bottom)) }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .member-balance { animation: settle 280ms ease-out }
+}
