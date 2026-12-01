@@ -1,9 +1,10 @@
 import { money, parseDestination, points, pointsPerCent } from './money.ts';
+import { paymentIcons } from './payment-icons.ts';
 
 const providers = [
-  { id: 'esewa', name: 'eSewa', domain: 'esewa.com.np' },
-  { id: 'khalti', name: 'Khalti', domain: 'khalti.com' },
-  { id: 'bank', name: 'Bank transfer', domain: 'globalimebank.com' }
+  { id: 'esewa', name: 'eSewa', icon: paymentIcons.esewa },
+  { id: 'khalti', name: 'Khalti', icon: paymentIcons.khalti },
+  { id: 'bank', name: 'Bank transfer', icon: paymentIcons.bank }
 ];
 const limit = 256 * 1024;
 
@@ -15,7 +16,7 @@ export function WithdrawalOptions({ balance, enabled = [], minimum }: {
     <div class="withdrawal-choices">{['qr', 'details'].map(mode => <section class="card withdrawal-choice"><h2>{mode === 'qr' ? 'Upload your QR' : 'Enter account details'}</h2>
       {providers.map(provider => {
         const ready = enabled.includes(provider.id) && minimum !== undefined && balance >= minimum;
-        return <details name="withdraw-method"><summary><img width="24" height="24" loading="lazy" alt="" referrerpolicy="no-referrer" src={'https://www.google.com/s2/favicons?sz=64&domain=' + provider.domain}/>{provider.name}</summary>
+        return <details name="withdraw-method"><summary><img width="72" height="32" alt="" src={provider.icon}/>{provider.name}</summary>
           <form class="stack" method="post" action="/withdraw" enctype="multipart/form-data">
             <input type="hidden" name="key" value={crypto.randomUUID()}/><input type="hidden" name="mode" value={mode}/><input type="hidden" name="method" value={provider.id}/>
             {mode === 'details' && (provider.id === 'bank' ? <>
